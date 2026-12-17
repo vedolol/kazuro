@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -13,9 +12,9 @@ import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/application/song_link_handler.dart';
 import 'package:ascent_core/application/update_controller.dart';
 
-
 import 'package:ascent_core/data/repositories/unified_music_repository.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 
 import 'application/download_controller.dart';
 import 'core/platform/gpu_watchdog.dart';
@@ -202,60 +201,62 @@ class _AscentMusicAppState extends ConsumerState<AscentMusicApp> {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        visualDensity: appearance.visualDensity,
-        scaffoldBackgroundColor: appearance.isFrosted
-            ? Colors.transparent
-            : AppConstants.background,
-        colorScheme: const ColorScheme.dark(
-          primary: AppConstants.textPrimary,
-          surface: AppConstants.surface,
-        ),
-        fontFamily: GoogleFonts.inter().fontFamily,
-        splashFactory: NoSplash.splashFactory,
-        highlightColor: Colors.transparent,
-        hoverColor: AppConstants.hover,
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: AppConstants.textPrimary,
-          selectionColor: Colors.white.withOpacity(0.2),
-        ),
-        scrollbarTheme: ScrollbarThemeData(
-          thickness: WidgetStateProperty.all(6),
-          radius: const Radius.circular(3),
-          thumbColor: WidgetStateProperty.all(Colors.white.withOpacity(0.15)),
-        ),
-        popupMenuTheme: PopupMenuThemeData(
-          color: appearance.isFrosted
-              ? AppConstants.surfaceRaised.withOpacity(
-                  appearance.surfaceOpacity,
-                )
-              : AppConstants.surfaceRaised,
-          shape: shape,
-          textStyle: const TextStyle(
-            fontSize: AppFont.caption,
-            color: AppConstants.textPrimary,
+      darkTheme: applyKazuroTheme(
+        ThemeData(
+          useMaterial3: true,
+          brightness: Brightness.dark,
+          visualDensity: appearance.visualDensity,
+          scaffoldBackgroundColor: appearance.isFrosted
+              ? Colors.transparent
+              : AppConstants.background,
+          colorScheme: const ColorScheme.dark(
+            primary: AppConstants.textPrimary,
+            surface: AppConstants.surface,
           ),
-        ),
-        tooltipTheme: TooltipThemeData(
-          decoration: BoxDecoration(
-            color: AppConstants.surfaceRaised,
-            borderRadius: BorderRadius.circular(appearance.radius(0.6)),
-            border: Border.all(color: AppConstants.border),
+          fontFamily: AppConstants.fontFamily,
+          splashFactory: NoSplash.splashFactory,
+          highlightColor: Colors.transparent,
+          hoverColor: AppConstants.hover,
+          textSelectionTheme: TextSelectionThemeData(
+            cursorColor: AppConstants.textPrimary,
+            selectionColor: Colors.white.withOpacity(0.2),
           ),
-          textStyle: const TextStyle(
-            fontSize: AppFont.small,
-            color: AppConstants.textPrimary,
+          scrollbarTheme: ScrollbarThemeData(
+            thickness: WidgetStateProperty.all(6),
+            radius: const Radius.circular(3),
+            thumbColor: WidgetStateProperty.all(Colors.white.withOpacity(0.15)),
           ),
+          popupMenuTheme: PopupMenuThemeData(
+            color: appearance.isFrosted
+                ? AppConstants.surfaceRaised.withOpacity(
+                    appearance.surfaceOpacity,
+                  )
+                : AppConstants.surfaceRaised,
+            shape: shape,
+            textStyle: const TextStyle(
+              fontSize: AppFont.caption,
+              color: AppConstants.textPrimary,
+            ),
+          ),
+          tooltipTheme: TooltipThemeData(
+            decoration: BoxDecoration(
+              color: AppConstants.surfaceRaised,
+              borderRadius: BorderRadius.circular(appearance.radius(0.6)),
+              border: Border.all(color: AppConstants.border),
+            ),
+            textStyle: const TextStyle(
+              fontSize: AppFont.small,
+              color: AppConstants.textPrimary,
+            ),
+          ),
+          dialogTheme: DialogThemeData(
+            backgroundColor: appearance.isFrosted
+                ? AppConstants.surface.withOpacity(appearance.surfaceOpacity)
+                : AppConstants.surface,
+            shape: shape,
+          ),
+          cardTheme: CardThemeData(shape: shape),
         ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: appearance.isFrosted
-              ? AppConstants.surface.withOpacity(appearance.surfaceOpacity)
-              : AppConstants.surface,
-          shape: shape,
-        ),
-        cardTheme: CardThemeData(shape: shape),
       ),
       // A required update covers the whole window below the title bar
       // (which keeps moving and closing the window working)

@@ -5,7 +5,6 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:media_kit/media_kit.dart';
 
 import 'application/media_session.dart';
@@ -23,6 +22,7 @@ import 'package:ascent_core/application/song_link_handler.dart';
 import 'package:ascent_core/data/repositories/unified_music_repository.dart';
 import 'package:ascent_core/application/sync_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/presentation/update_gate.dart';
 
@@ -149,64 +149,65 @@ class AscentMusicApp extends ConsumerWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       themeMode: ThemeMode.dark,
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        visualDensity: appearance.visualDensity,
-        scaffoldBackgroundColor: appearance.isFrosted
-            ? Colors.transparent
-            : AppConstants.background,
-        colorScheme: const ColorScheme.dark(
-          primary: AppConstants.textPrimary,
-          surface: AppConstants.surface,
-        ),
-        fontFamily: GoogleFonts.inter().fontFamily,
-        splashFactory: InkSparkle.splashFactory,
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: AppConstants.textPrimary,
-          selectionColor: Colors.white.withOpacity(0.2),
-          selectionHandleColor: AppConstants.textPrimary,
-        ),
-        bottomSheetTheme: BottomSheetThemeData(
-          backgroundColor: appearance.isFrosted
-              ? AppConstants.surfaceRaised.withOpacity(
-                  appearance.surfaceOpacity,
-                )
-              : AppConstants.surfaceRaised,
+      darkTheme: applyKazuroTheme(
+        ThemeData(
+          useMaterial3: true,
+          brightness: Brightness.dark,
+          visualDensity: appearance.visualDensity,
+          scaffoldBackgroundColor: appearance.isFrosted
+              ? Colors.transparent
+              : AppConstants.background,
+          colorScheme: const ColorScheme.dark(
+            primary: AppConstants.textPrimary,
+            surface: AppConstants.surface,
+          ),
+          fontFamily: AppConstants.fontFamily,
+          splashFactory: InkSparkle.splashFactory,
+          textSelectionTheme: TextSelectionThemeData(
+            cursorColor: AppConstants.textPrimary,
+            selectionColor: Colors.white.withOpacity(0.2),
+            selectionHandleColor: AppConstants.textPrimary,
+          ),
+          bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: Color(0xF70E0C16),
           surfaceTintColor: Colors.transparent,
           showDragHandle: true,
           dragHandleColor: AppConstants.textTertiary,
-          shape: shape,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            side: BorderSide(color: AppConstants.glassBorder),
+          ),
         ),
         dialogTheme: DialogThemeData(
-          backgroundColor: appearance.isFrosted
-              ? AppConstants.surfaceRaised.withOpacity(
-                  appearance.surfaceOpacity,
-                )
-              : AppConstants.surfaceRaised,
-          shape: shape,
-        ),
-        cardTheme: CardThemeData(shape: shape),
-        snackBarTheme: SnackBarThemeData(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: AppConstants.surfaceRaised,
-          contentTextStyle: const TextStyle(
-            fontSize: AppFont.body,
-            color: AppConstants.textPrimary,
+            backgroundColor: appearance.isFrosted
+                ? AppConstants.surfaceRaised.withOpacity(
+                    appearance.surfaceOpacity,
+                  )
+                : AppConstants.surfaceRaised,
+            shape: shape,
           ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(appearance.radius()),
-            side: const BorderSide(color: AppConstants.border),
+          cardTheme: CardThemeData(shape: shape),
+          snackBarTheme: SnackBarThemeData(
+            behavior: SnackBarBehavior.floating,
+            backgroundColor: AppConstants.surfaceRaised,
+            contentTextStyle: const TextStyle(
+              fontSize: AppFont.body,
+              color: AppConstants.textPrimary,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(appearance.radius()),
+              side: const BorderSide(color: AppConstants.border),
+            ),
           ),
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-          },
+          appBarTheme: const AppBarTheme(
+            backgroundColor: Colors.transparent,
+            surfaceTintColor: Colors.transparent,
+          ),
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+            },
+          ),
         ),
       ),
       navigatorKey: rootNavigatorKey,

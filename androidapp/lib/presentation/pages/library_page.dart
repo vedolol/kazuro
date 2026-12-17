@@ -9,6 +9,7 @@ import 'following_page.dart';
 import 'package:ascent_core/application/library_controller.dart';
 import 'package:ascent_core/application/offline_manager.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/application/sync_controller.dart';
 
@@ -85,17 +86,7 @@ class LibraryPage extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 8, 8, 12),
           child: Row(
             children: [
-              const Expanded(
-                child: Text(
-                  'Library',
-                  style: TextStyle(
-                    fontSize: AppFont.display,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.6,
-                    color: AppConstants.textPrimary,
-                  ),
-                ),
-              ),
+              const Expanded(child: Text('Library', style: AppText.pageTitle)),
               IconButton(
                 icon: const Icon(
                   LucideIcons.settings2,
@@ -145,15 +136,12 @@ class LibraryPage extends ConsumerWidget {
             ],
           ),
         ),
-        _LibraryTile(
-          leading: const IconCover(
-            icon: LucideIcons.heart,
-            color: AppConstants.liked,
-            size: 56,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: _LikedBanner(
+            count: library.likedTracks.length,
+            onTap: () => _open(context, CollectionKind.liked),
           ),
-          title: 'Liked songs',
-          subtitle: _count(library.likedTracks.length),
-          onTap: () => _open(context, CollectionKind.liked),
         ),
         _LibraryTile(
           leading: const IconCover(
@@ -163,9 +151,8 @@ class LibraryPage extends ConsumerWidget {
           ),
           title: 'Taste Lab',
           subtitle: 'Shape a mix from the artists already in your orbit',
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const TasteLabPage()),
-          ),
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const TasteLabPage())),
         ),
         _LibraryTile(
           leading: const IconCover(
@@ -216,15 +203,8 @@ class LibraryPage extends ConsumerWidget {
             onTap: () => _open(context, CollectionKind.hidden),
           ),
         const Padding(
-          padding: EdgeInsets.fromLTRB(20, 20, 20, 6),
-          child: Text(
-            'Playlists',
-            style: TextStyle(
-              fontSize: AppFont.heading,
-              fontWeight: FontWeight.w700,
-              color: AppConstants.textPrimary,
-            ),
-          ),
+          padding: EdgeInsets.fromLTRB(20, 22, 20, 10),
+          child: Text('Playlists', style: AppText.sectionTitle),
         ),
         if (library.playlists.isEmpty)
           const Padding(
@@ -246,7 +226,11 @@ class LibraryPage extends ConsumerWidget {
                       color: AppConstants.slate,
                       size: 56,
                     )
-                  : Artwork(url: playlist.displayCoverUrl, size: 56, radius: 6),
+                  : Artwork(
+                      url: playlist.displayCoverUrl,
+                      size: 56,
+                      radius: 10,
+                    ),
               title: playlist.name,
               subtitle: playlist.description.trim().isEmpty
                   ? _count(playlist.tracks.length)
@@ -296,59 +280,144 @@ class _LibraryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      onLongPress: onMore,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        child: Row(
-          children: [
-            leading,
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppFont.title,
-                      fontWeight: FontWeight.w500,
-                      color: AppConstants.textPrimary,
-                    ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onMore,
+          borderRadius: BorderRadius.circular(AppConstants.radiusCard + 2),
+          child: Ink(
+            padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
+            decoration: glassDecoration(radius: AppConstants.radiusCard + 2),
+            child: Row(
+              children: [
+                leading,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: AppFont.title,
+                          fontWeight: FontWeight.w500,
+                          color: AppConstants.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: AppFont.caption,
+                          color: AppConstants.textSecondary,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: AppFont.caption,
-                      color: AppConstants.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (onMore != null)
-              IconButton(
-                icon: const Icon(
-                  LucideIcons.ellipsisVertical,
-                  size: 20,
-                  color: AppConstants.textTertiary,
                 ),
-                tooltip: 'Playlist options',
-                onPressed: onMore,
-              )
-            else
-              const Icon(
-                LucideIcons.chevronRight,
-                size: 18,
-                color: AppConstants.textTertiary,
+                if (onMore != null)
+                  IconButton(
+                    icon: const Icon(
+                      LucideIcons.ellipsisVertical,
+                      size: 20,
+                      color: AppConstants.textTertiary,
+                    ),
+                    tooltip: 'Playlist options',
+                    onPressed: onMore,
+                  )
+                else
+                  const Icon(
+                    LucideIcons.chevronRight,
+                    size: 18,
+                    color: AppConstants.textTertiary,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The big gradient Liked songs card at the top of the library.
+class _LikedBanner extends StatelessWidget {
+  final int count;
+  final VoidCallback onTap;
+
+  const _LikedBanner({required this.count, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppConstants.radiusPanel),
+        child: Ink(
+          height: 104,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppConstants.radiusPanel),
+            border: Border.all(color: AppConstants.glassBorder),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF9D2B6B), Color(0xFF5B2A9E), Color(0xFF241B4D)],
+            ),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppConstants.glassHighlight),
+                ),
+                child: const Icon(
+                  LucideIcons.heart,
+                  color: Colors.white,
+                  size: 26,
+                  fill: 1,
+                ),
               ),
-          ],
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Liked songs',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.8,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      LibraryPage._count(count),
+                      style: TextStyle(
+                        fontSize: AppFont.caption,
+                        color: Colors.white.withOpacity(0.75),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(LucideIcons.chevronRight, color: Colors.white),
+            ],
+          ),
         ),
       ),
     );

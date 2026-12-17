@@ -22,14 +22,28 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/fullscreen.png" alt="Full-screen player with synced lyrics"></td>
-    <td width="50%"><img src="docs/images/playlist.png" alt="A playlist"></td>
+    <td width="50%"><img src="docs/images/explore.png" alt="Explore"></td>
+    <td width="50%"><img src="docs/images/library.png" alt="Library"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Full-screen player with word-by-word lyrics (F11)</sub></td>
-    <td align="center"><sub>Playlists, with lyrics, queue and history on the side</sub></td>
+    <td align="center"><sub>Explore: Taste Lab, moods and genres, charts</sub></td>
+    <td align="center"><sub>Library: liked songs, playlists, artists, files on your PC</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/lyrics.png" alt="Lyrics tab with word-by-word synced lyrics"></td>
+    <td width="50%"><img src="docs/images/settings.png" alt="Settings"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Lyrics, word by word</sub></td>
+    <td align="center"><sub>Settings</sub></td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="docs/images/android-home.png" alt="Kazuro on Android: Home" width="30%">
+  <img src="docs/images/android-explore.png" alt="Kazuro on Android: Explore" width="30%">
+  <img src="docs/images/android-library.png" alt="Kazuro on Android: Library" width="30%">
+</p>
 
 <sub>Screenshots use made-up songs and generated cover art.</sub>
 

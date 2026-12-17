@@ -123,7 +123,6 @@ final newReleasesProvider = FutureProvider<List<NewRelease>>((ref) async {
   return (await service.newReleases(artists)).take(20).toList();
 });
 
-
 final creditsProvider = FutureProvider.family<SongCredits, MusicTrack>(
   (ref, track) => ref.read(discoveryServiceProvider).credits(track),
 );

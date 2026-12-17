@@ -92,32 +92,6 @@ class AppearanceSettingsPanel extends ConsumerWidget {
           onChanged: (next) => controller.update(value.copyWith(density: next)),
         ),
         gap(),
-        _Choice<DockPosition>(
-          title: 'Player position',
-          description: 'Dock playback controls at the top or bottom.',
-          value: value.playerPosition,
-          options: const {
-            DockPosition.top: 'Top',
-            DockPosition.bottom: 'Bottom',
-          },
-          onChanged: (next) =>
-              controller.update(value.copyWith(playerPosition: next)),
-        ),
-        gap(),
-        _Choice<NavigationPosition>(
-          title: mobile ? 'Navigation order' : 'Sidebar position',
-          description: mobile
-              ? 'Put navigation before or after the mini player.'
-              : 'Move the library navigation to either side of the window.',
-          value: value.navigationPosition,
-          options: {
-            NavigationPosition.leading: mobile ? 'Before player' : 'Left',
-            NavigationPosition.trailing: mobile ? 'After player' : 'Right',
-          },
-          onChanged: (next) =>
-              controller.update(value.copyWith(navigationPosition: next)),
-        ),
-        gap(),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Reduce motion'),

@@ -12,6 +12,7 @@ import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
 import 'package:ascent_core/presentation/listen_along_ui.dart';
 import 'package:ascent_core/presentation/playback_speed_button.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/domain/models/music_track.dart';
 
@@ -47,22 +48,36 @@ class _BottomPlayerDeckState extends ConsumerState<BottomPlayerDeck> {
     final player = ref.watch(audioPlayerProvider);
     final accent = ref.watch(dynamicThemeProvider.select((t) => t.accentColor));
 
-    return AppearanceSurface(
-      color: AppConstants.surface,
-      opacityScale: 0.75,
-      radiusScale: 0,
-      blurEnabled: false,
-      child: SizedBox(
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 * context.uiScale),
+      child: Container(
         height: AppConstants.playerBarHeight * context.uiScale,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16 * context.uiScale),
-          child: Row(
-            children: [
-              Expanded(flex: 3, child: _buildNowPlaying(player)),
-              Expanded(flex: 4, child: _buildTransport(player, accent)),
-              Expanded(flex: 3, child: _buildRightControls(player)),
-            ],
-          ),
+        decoration: floatingDecoration(),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          children: [
+            // A faint glow of the song's colour along the left edge
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [accent.withOpacity(0.16), Colors.transparent],
+                    stops: const [0, 0.4],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12 * context.uiScale),
+              child: Row(
+                children: [
+                  Expanded(flex: 3, child: _buildNowPlaying(player)),
+                  Expanded(flex: 4, child: _buildTransport(player, accent)),
+                  Expanded(flex: 3, child: _buildRightControls(player)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -92,8 +107,8 @@ class _BottomPlayerDeckState extends ConsumerState<BottomPlayerDeck> {
               onTap: widget.onToggleFullscreen,
               child: Artwork(
                 url: track.artUrl,
-                size: 54 * context.uiScale,
-                radius: 5,
+                size: 56 * context.uiScale,
+                radius: 10,
               ),
             ),
           ),
@@ -235,83 +250,88 @@ class _BottomPlayerDeckState extends ConsumerState<BottomPlayerDeck> {
     final controller = ref.read(audioPlayerProvider.notifier);
     final guest = ref.watch(listenAlongProvider).isGuest;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        if (!guest) ...[
-          PlaybackSpeedButton(
-            speed: player.speed,
-            onChanged: controller.setSpeed,
-            compact: true,
-            preservePitch: player.preservePitch,
-            onPreservePitchChanged: controller.setPreservePitch,
-          ),
-          const SizedBox(width: 4),
-        ],
-        const SleepTimerButton(),
-        ListenAlongButton(),
-        if (!guest) const DevicePickerButton(),
-        IconAction(
-          icon: LucideIcons.micVocal,
-          size: 17,
-          tooltip: widget.isRightPaneOpen
-              ? 'Hide lyrics & queue'
-              : 'Show lyrics & queue',
-          active: widget.isRightPaneOpen,
-          onPressed: widget.onToggleRightPane,
-        ),
-        IconAction(
-          icon: player.volume == 0
-              ? LucideIcons.volumeX
-              : (player.volume < 0.5
-                    ? LucideIcons.volume1
-                    : LucideIcons.volume2),
-          size: 17,
-          tooltip: player.volume == 0 ? 'Unmute' : 'Mute',
-          onPressed: () {
-            if (player.volume > 0) {
-              _lastVolume = player.volume;
-              controller.setVolume(0);
-            } else {
-              controller.setVolume(_lastVolume > 0 ? _lastVolume : 0.85);
-            }
-          },
-        ),
-        SizedBox(
-          width: 100,
-          child: SliderTheme(
-            data: SliderThemeData(
-              trackHeight: 3,
-              thumbShape: const RoundSliderThumbShape(
-                enabledThumbRadius: 5,
-                elevation: 0,
-                pressedElevation: 0,
+    // Narrow windows drop the less-used buttons (they stay in Settings and
+    // the full-screen player) and shorten the volume slider
+    return LayoutBuilder(
+      builder: (context, box) {
+        final roomy = box.maxWidth >= 380;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            if (!guest && roomy) ...[
+              PlaybackSpeedButton(
+                speed: player.speed,
+                onChanged: controller.setSpeed,
+                compact: true,
+                preservePitch: player.preservePitch,
+                onPreservePitchChanged: controller.setPreservePitch,
               ),
-              overlayShape: SliderComponentShape.noOverlay,
-              activeTrackColor: AppConstants.textPrimary,
-              inactiveTrackColor: Colors.white.withOpacity(0.12),
-              thumbColor: AppConstants.textPrimary,
+              const SizedBox(width: 4),
+            ],
+            if (roomy) const SleepTimerButton(),
+            ListenAlongButton(),
+            if (!guest) const DevicePickerButton(),
+            IconAction(
+              icon: LucideIcons.listMusic,
+              size: 17,
+              tooltip: widget.isRightPaneOpen ? 'Hide queue' : 'Show queue',
+              active: widget.isRightPaneOpen,
+              onPressed: widget.onToggleRightPane,
             ),
-            child: Slider(
-              value: player.volume,
-              onChanged: controller.setVolume,
+            IconAction(
+              icon: player.volume == 0
+                  ? LucideIcons.volumeX
+                  : (player.volume < 0.5
+                        ? LucideIcons.volume1
+                        : LucideIcons.volume2),
+              size: 17,
+              tooltip: player.volume == 0 ? 'Unmute' : 'Mute',
+              onPressed: () {
+                if (player.volume > 0) {
+                  _lastVolume = player.volume;
+                  controller.setVolume(0);
+                } else {
+                  controller.setVolume(_lastVolume > 0 ? _lastVolume : 0.85);
+                }
+              },
             ),
-          ),
-        ),
-        const SizedBox(width: 4),
-        IconAction(
-          icon: LucideIcons.pictureInPicture2,
-          size: 16,
-          tooltip: 'Mini player',
-          onPressed: () => ref.read(miniPlayerProvider.notifier).enter(),
-        ),
-        IconAction(
-          icon: LucideIcons.maximize2,
-          size: 16,
-          tooltip: 'Full screen (F11)',
-          onPressed: widget.onToggleFullscreen,
-        ),
-      ],
+            SizedBox(
+              width: roomy ? 100 : 64,
+              child: SliderTheme(
+                data: SliderThemeData(
+                  trackHeight: 3,
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 5,
+                    elevation: 0,
+                    pressedElevation: 0,
+                  ),
+                  overlayShape: SliderComponentShape.noOverlay,
+                  activeTrackColor: AppConstants.textPrimary,
+                  inactiveTrackColor: Colors.white.withOpacity(0.12),
+                  thumbColor: AppConstants.textPrimary,
+                ),
+                child: Slider(
+                  value: player.volume,
+                  onChanged: controller.setVolume,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconAction(
+              icon: LucideIcons.pictureInPicture2,
+              size: 16,
+              tooltip: 'Mini player',
+              onPressed: () => ref.read(miniPlayerProvider.notifier).enter(),
+            ),
+            IconAction(
+              icon: LucideIcons.maximize2,
+              size: 16,
+              tooltip: 'Full screen (F11)',
+              onPressed: widget.onToggleFullscreen,
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -8,6 +8,7 @@ import 'package:ascent_core/application/lyrics_search_controller.dart';
 import 'package:ascent_core/application/song_link_handler.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/core/utils/share_links.dart';
 import 'package:ascent_core/domain/models/music_track.dart';
@@ -15,6 +16,7 @@ import 'package:ascent_core/domain/models/music_track.dart';
 import '../widgets/track_tile.dart';
 import 'artist_page.dart';
 import '../shell_state.dart';
+import 'taste_lab_page.dart';
 
 class SearchPage extends ConsumerStatefulWidget {
   const SearchPage({super.key});
@@ -99,10 +101,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     if (lyricsMode) {
       body = _lyricsBody(library, lyrics);
     } else if (library.searchQuery.isEmpty) {
-      body = const EmptyState(
-        icon: LucideIcons.search,
-        title: 'Search for music',
-        message: 'Find songs and artists.',
+      body = _ExploreBody(
+        onGenre: (name) {
+          _ctrl.text = name;
+          _onChanged(name);
+        },
       );
     } else if (library.isLoadingSearch && library.searchResults.isEmpty) {
       body = const SingleChildScrollView(
@@ -138,11 +141,15 @@ class _SearchPageState extends ConsumerState<SearchPage> {
       children: [
         Padding(
           padding: EdgeInsets.fromLTRB(
-            16,
+            20,
             MediaQuery.paddingOf(context).top + 12,
-            16,
-            8,
+            20,
+            14,
           ),
+          child: const Text('Explore', style: AppText.pageTitle),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
           child: TextField(
             controller: _ctrl,
             onChanged: _onChanged,
@@ -174,35 +181,41 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       },
                     ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.07),
+              fillColor: AppConstants.glass,
               contentPadding: const EdgeInsets.symmetric(vertical: 14),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide.none,
+                borderRadius: BorderRadius.circular(999),
+                borderSide: const BorderSide(color: AppConstants.glassBorder),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(999),
+                borderSide: const BorderSide(color: AppConstants.glassBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(999),
+                borderSide: const BorderSide(
+                  color: AppConstants.glassHighlight,
+                ),
               ),
             ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Row(
             children: [
-              ChoiceChip(
-                label: const Text('Songs'),
-                selected: !lyricsMode,
-                showCheckmark: false,
-                onSelected: (_) {
-                  ref.read(lyricsSearchModeProvider.notifier).state = false;
-                },
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Lyrics'),
+              PillTabs<bool>(
+                compact: true,
+                tabs: const [
+                  PillTab(false, 'Songs', icon: LucideIcons.music),
+                  PillTab(true, 'Lyrics', icon: LucideIcons.quote),
+                ],
                 selected: lyricsMode,
-                showCheckmark: false,
-                onSelected: (_) {
-                  ref.read(lyricsSearchModeProvider.notifier).state = true;
-                  _searchLyrics(library.searchQuery, _libraryTracks);
+                onSelect: (lyrics) {
+                  ref.read(lyricsSearchModeProvider.notifier).state = lyrics;
+                  if (lyrics) {
+                    _searchLyrics(library.searchQuery, _libraryTracks);
+                  }
                 },
               ),
               const Spacer(),
@@ -409,6 +422,118 @@ class _LyricsMatchTile extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The Explore tab before anything is typed: Taste Lab and moods & genres.
+class _ExploreBody extends StatelessWidget {
+  final ValueChanged<String> onGenre;
+
+  const _ExploreBody({required this.onGenre});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(16, 6, 16, bottomInset(context)),
+      children: [
+        GestureDetector(
+          onTap: () => Navigator.of(context)
+              .push(MaterialPageRoute(builder: (_) => const TasteLabPage())),
+          child: Container(
+            height: 112,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppConstants.radiusPanel),
+              border: Border.all(color: AppConstants.glassBorder),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFF1E3A8A),
+                  Color(0xFF6D28D9),
+                  Color(0xFFBE185D),
+                ],
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.14),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppConstants.glassHighlight),
+                  ),
+                  child: const Icon(
+                    LucideIcons.flaskConical,
+                    color: Colors.white,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Taste Lab',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.6,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Mixes built from what you play',
+                        style: TextStyle(
+                          fontSize: AppFont.caption,
+                          color: Colors.white.withOpacity(0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  LucideIcons.arrowRight,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(4, 26, 4, 12),
+          child: Text('Moods & genres', style: AppText.sectionTitle),
+        ),
+        LayoutBuilder(
+          builder: (context, box) {
+            const gap = 10.0;
+            final width = (box.maxWidth - gap) / 2;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final g in exploreGenres)
+                  SizedBox(
+                    width: width,
+                    child: GenreTile(
+                      genre: g,
+                      height: 88,
+                      onTap: () => onGenre(g.$1),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }

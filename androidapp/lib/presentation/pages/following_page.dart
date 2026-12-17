@@ -18,9 +18,7 @@ class FollowingPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final artists = ref.watch(followProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Following'),
-      ),
+      appBar: AppBar(title: const Text('Following')),
       body: artists.isEmpty
           ? const EmptyState(
               icon: LucideIcons.userPlus,

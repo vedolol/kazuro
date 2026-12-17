@@ -27,4 +27,4 @@ void goToTabRoot(WidgetRef ref, ShellTab tab) {
 /// Bottom padding for a scrolling page, so its end clears the mini player
 /// and navigation bar drawn over it.
 double bottomInset(BuildContext context) =>
-    MediaQuery.paddingOf(context).bottom + 24;
+    MediaQuery.paddingOf(context).bottom + 40;

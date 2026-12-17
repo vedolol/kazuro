@@ -47,10 +47,11 @@ class MiniPlayer extends ConsumerWidget {
       },
       child: AnimatedContainer(
         duration: appearance.motion(const Duration(milliseconds: 450)),
-        margin: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 4),
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(appearance.radius()),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppConstants.glassBorder),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.35),
@@ -64,7 +65,7 @@ class MiniPlayer extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
+              padding: const EdgeInsets.fromLTRB(9, 9, 4, 9),
               child: Row(
                 children: [
                   Expanded(
@@ -79,8 +80,8 @@ class MiniPlayer extends ConsumerWidget {
                             tag: 'now-playing-art',
                             child: Artwork(
                               url: track.artUrl,
-                              size: 42,
-                              radius: 5,
+                              size: 46,
+                              radius: 12,
                             ),
                           ),
                           const SizedBox(width: 12),

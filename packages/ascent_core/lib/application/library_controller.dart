@@ -21,6 +21,10 @@ enum ActiveView {
   album,
   following,
   downloads,
+  // The Library tab: every saved collection at a glance
+  library,
+  // The Lyrics tab: big synced lyrics of the playing song
+  lyrics,
 }
 
 @immutable

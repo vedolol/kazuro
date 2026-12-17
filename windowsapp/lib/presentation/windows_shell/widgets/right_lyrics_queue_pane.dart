@@ -6,6 +6,7 @@ import 'package:ascent_core/application/audio_player_controller.dart';
 import 'package:ascent_core/application/library_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/presentation/artists_text.dart';
 import 'package:ascent_core/domain/models/music_track.dart';
@@ -30,10 +31,9 @@ class _RightLyricsQueuePaneState extends ConsumerState<RightLyricsQueuePane> {
   Widget build(BuildContext context) {
     return SizedBox(
       width: AppConstants.sidePaneWidth,
-      child: AppearanceSurface(
-        color: AppConstants.surface,
-        opacityScale: 0.9,
-        blurEnabled: false,
+      child: Container(
+        decoration: floatingDecoration(),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
             Padding(
@@ -115,10 +115,8 @@ class _TabLabel extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
           margin: const EdgeInsets.only(right: 2),
           decoration: BoxDecoration(
-            color: selected
-                ? Colors.white.withOpacity(0.08)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            color: selected ? AppConstants.textPrimary : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
           ),
           child: Text(
             label,
@@ -129,7 +127,7 @@ class _TabLabel extends StatelessWidget {
               fontSize: AppFont.small,
               fontWeight: FontWeight.w600,
               color: selected
-                  ? AppConstants.textPrimary
+                  ? AppConstants.background
                   : AppConstants.textSecondary,
             ),
           ),

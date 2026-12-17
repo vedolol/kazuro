@@ -7,6 +7,7 @@ import 'package:ascent_core/application/discovery_controller.dart';
 import 'package:ascent_core/application/library_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/domain/models/music_track.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 
 import '../shell_state.dart';
@@ -18,12 +19,32 @@ import 'collection_page.dart';
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 5) return 'Good night';
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
+  static String _today() {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    const days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    final now = DateTime.now();
+    return '${days[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}';
   }
 
   @override
@@ -41,9 +62,23 @@ class HomePage extends ConsumerWidget {
           bottom: bottomInset(context),
         ),
         children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 22),
+            child: KazuroWordmark(size: 28),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
-            child: Text(_greeting(), style: AppText.pageTitle),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(_today().toUpperCase(), style: AppText.overline),
+                const SizedBox(height: 4),
+                Text(
+                  greetingFor(DateTime.now()),
+                  style: AppText.heroTitle.copyWith(fontSize: 38),
+                ),
+              ],
+            ),
           ),
           const _QuickPicks(),
           if (library.recentlyPlayed.isNotEmpty)

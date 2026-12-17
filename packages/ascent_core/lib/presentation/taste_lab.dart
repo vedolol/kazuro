@@ -12,13 +12,12 @@ import '../core/theme/dynamic_theme_provider.dart';
 import '../domain/models/music_track.dart';
 import 'ui.dart';
 
-typedef TasteTrackBuilder =
-    Widget Function(
-      BuildContext context,
-      MusicTrack track,
-      List<MusicTrack> queue,
-      int index,
-    );
+typedef TasteTrackBuilder = Widget Function(
+  BuildContext context,
+  MusicTrack track,
+  List<MusicTrack> queue,
+  int index,
+);
 
 class TasteLabSurface extends ConsumerWidget {
   final TasteTrackBuilder trackBuilder;
@@ -37,7 +36,8 @@ class TasteLabSurface extends ConsumerWidget {
       return const EmptyState(
         icon: LucideIcons.sparkles,
         title: 'Taste Lab needs a signal',
-        message: 'Like songs or build a playlist, then come back to shape a mix.',
+        message:
+            'Like songs or build a playlist, then come back to shape a mix.',
       );
     }
     final anchors = ref.watch(tasteLabAnchorsProvider);
@@ -83,12 +83,8 @@ class TasteLabSurface extends ConsumerWidget {
                         selected: selected,
                         accent: accent,
                         reduceMotion: reduceMotion,
-                        onToggle: (name) => _toggleAnchor(
-                          ref,
-                          anchors,
-                          selected,
-                          name,
-                        ),
+                        onToggle: (name) =>
+                            _toggleAnchor(ref, anchors, selected, name),
                       ),
                     ),
                     Container(height: 1, color: AppConstants.border),
@@ -112,9 +108,14 @@ class TasteLabSurface extends ConsumerWidget {
                                   value: adventure,
                                   activeColor: accent,
                                   inactiveColor: Colors.white.withOpacity(0.1),
-                                  onChanged: (value) => ref
-                                      .read(tasteLabAdventureProvider.notifier)
-                                      .state = value,
+                                  onChanged: (value) =>
+                                      ref
+                                              .read(
+                                                tasteLabAdventureProvider
+                                                    .notifier,
+                                              )
+                                              .state =
+                                          value,
                                 ),
                               ),
                               const Text(
@@ -153,10 +154,7 @@ class TasteLabSurface extends ConsumerWidget {
                 onPlay: recommendations.valueOrNull?.isNotEmpty ?? false
                     ? () => ref
                           .read(audioPlayerProvider.notifier)
-                          .playAll(
-                            recommendations.value!,
-                            source: 'taste-lab',
-                          )
+                          .playAll(recommendations.value!, source: 'taste-lab')
                     : null,
               ),
               const SizedBox(height: 10),
@@ -203,12 +201,8 @@ class TasteLabSurface extends ConsumerWidget {
                   ),
                   sliver: SliverList.builder(
                     itemCount: results.length,
-                    itemBuilder: (context, index) => trackBuilder(
-                      context,
-                      results[index],
-                      results,
-                      index,
-                    ),
+                    itemBuilder: (context, index) =>
+                        trackBuilder(context, results[index], results, index),
                   ),
                 ),
         ),
@@ -255,7 +249,10 @@ class _TasteField extends StatelessWidget {
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 560;
         final shown = anchors.take(compact ? 8 : 10).toList();
-        final center = Offset(constraints.maxWidth / 2, constraints.maxHeight / 2);
+        final center = Offset(
+          constraints.maxWidth / 2,
+          constraints.maxHeight / 2,
+        );
         final points = <Offset>[
           for (var i = 0; i < shown.length; i++)
             _pointFor(
@@ -278,8 +275,7 @@ class _TasteField extends StatelessWidget {
                   center: center,
                   points: points,
                   active: [
-                    for (final anchor in shown)
-                      selected.contains(anchor.name),
+                    for (final anchor in shown) selected.contains(anchor.name),
                   ],
                   accent: accent,
                 ),
@@ -327,10 +323,9 @@ class _TasteField extends StatelessWidget {
               AnimatedPositioned(
                 duration: duration,
                 curve: Curves.easeOutCubic,
-                left: (points[i].dx - 48).clamp(
-                  4.0,
-                  constraints.maxWidth - 100,
-                ).toDouble(),
+                left: (points[i].dx - 48)
+                    .clamp(4.0, constraints.maxWidth - 100)
+                    .toDouble(),
                 top: points[i].dy - 45,
                 width: 96,
                 height: 90,
@@ -514,7 +509,9 @@ class _ResultsHeader extends StatelessWidget {
               const Text('Your experiment', style: AppText.sectionTitle),
               const SizedBox(height: 3),
               Text(
-                count == null ? 'Calibrating recommendations…' : '$count songs shaped by your anchors',
+                count == null
+                    ? 'Calibrating recommendations…'
+                    : '$count songs shaped by your anchors',
                 style: AppText.meta,
               ),
             ],
@@ -543,6 +540,7 @@ class _ResultsHeader extends StatelessWidget {
 String _adventureCopy(double value) {
   if (value < 0.25) return 'Staying close to the artists you pulled in.';
   if (value < 0.6) return 'Balancing familiar voices with nearby discoveries.';
-  if (value < 0.85) return 'Reaching deeper into each artist’s musical neighborhood.';
+  if (value < 0.85)
+    return 'Reaching deeper into each artist’s musical neighborhood.';
   return 'Taking the longest route to something unexpected.';
 }

@@ -11,8 +11,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
-import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
 import 'package:ascent_core/domain/models/music_track.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 
 String formatDuration(Duration d) {
   final h = d.inHours;
@@ -249,29 +249,23 @@ class AppearanceDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appearance = ref.watch(appearanceSettingsProvider);
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(30),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(appearance.radius(radiusScale)),
-        side: const BorderSide(color: AppConstants.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: AppearanceSurface(
-        color: AppConstants.surfaceRaised,
-        radiusScale: radiusScale,
-        border: Border.all(color: AppConstants.border),
+      elevation: 0,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: floatingDecoration(
+          radius: AppConstants.radiusPanel * radiusScale.clamp(0.5, 1.2),
+        ).copyWith(color: const Color(0xF70E0C16)),
         child: child,
       ),
     );
   }
 }
 
-/// The shared app canvas. It follows the current cover's colour palette with
-/// an animated gradient; the artwork itself is never drawn here. Frosted
-/// surfaces blur this colour wash, which keeps the glass feeling tied to the
-/// music without showing a giant blurred cover behind the UI.
+/// The shared app canvas: Kazuro's aurora in the current song's colours,
+/// behind everything (see [Aurora]).
 class AppearanceBackdrop extends ConsumerWidget {
   final Widget child;
 
@@ -280,57 +274,12 @@ class AppearanceBackdrop extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(appearanceSettingsProvider);
-    final theme = ref.watch(dynamicThemeProvider);
-    final content = AppDensity(scale: appearance.spacing, child: child);
-
-    if (!appearance.isFrosted) {
-      // Even the solid theme keeps a quiet tint of the current cover, so the
-      // app still follows the music instead of staying flat grey.
-      return DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.alphaBlend(
-                toneDown(theme.dominantColor).withOpacity(0.32),
-                AppConstants.background,
-              ),
-              Color.alphaBlend(
-                toneDown(theme.vibrantColor).withOpacity(0.14),
-                AppConstants.background,
-              ),
-              AppConstants.background,
-            ],
-            stops: const [0, 0.45, 1],
-          ),
-        ),
-        child: content,
-      );
-    }
-    // The dynamic theme already eases between cover colours, so this plain
-    // gradient animates with the music. The glass blur slider softens it on
-    // panels while these colours show through the gaps.
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color.alphaBlend(
-              toneDown(theme.dominantColor).withOpacity(0.9),
-              AppConstants.background,
-            ),
-            Color.alphaBlend(
-              toneDown(theme.vibrantColor).withOpacity(0.55),
-              AppConstants.background,
-            ),
-            AppConstants.background,
-          ],
-          stops: const [0, 0.45, 1],
-        ),
-      ),
-      child: content,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const Positioned.fill(child: Aurora()),
+        AppDensity(scale: appearance.spacing, child: child),
+      ],
     );
   }
 }
@@ -712,7 +661,7 @@ class PageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 28, 32, 20),
+      padding: const EdgeInsets.fromLTRB(32, 28, 32, 22),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -764,18 +713,23 @@ class PillButton extends StatelessWidget {
     return Pressable(
       onPressed: onPressed,
       label: label,
-      radius: BorderRadius.circular(18),
+      radius: BorderRadius.circular(999),
       builder: (context, hovered) => AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        height: 36,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        duration: const Duration(milliseconds: 160),
+        height: 38,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           color: primary
               ? (hovered ? color.withOpacity(0.88) : color)
-              : (hovered
-                    ? Colors.white.withOpacity(0.10)
-                    : Colors.white.withOpacity(0.06)),
-          borderRadius: BorderRadius.circular(18),
+              : (hovered ? AppConstants.glassStrong : AppConstants.glass),
+          borderRadius: BorderRadius.circular(999),
+          border: primary
+              ? null
+              : Border.all(
+                  color: hovered
+                      ? AppConstants.glassHighlight
+                      : AppConstants.glassBorder,
+                ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

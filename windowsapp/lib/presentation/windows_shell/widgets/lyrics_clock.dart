@@ -63,8 +63,10 @@ class LyricsClock {
       _value = target;
       return _value;
     }
-    final correction = (error.inMicroseconds / 1e6 / _correctionSeconds)
-        .clamp(-maxCorrection, maxCorrection);
+    final correction = (error.inMicroseconds / 1e6 / _correctionSeconds).clamp(
+      -maxCorrection,
+      maxCorrection,
+    );
     var next = _value + frame * (speed * (1 + correction));
     // While audio is stalled, stop at the last known point instead of
     // creeping on.

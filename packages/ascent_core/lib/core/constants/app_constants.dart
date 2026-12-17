@@ -15,23 +15,52 @@ class AppConstants {
   static const double defaultWindowHeight = 860.0;
 
   // Layout
-  static const double titleBarHeight = 40.0;
+  static const double titleBarHeight = 56.0;
   static const double sidebarWidth = 220.0;
-  static const double sidePaneWidth = 340.0;
-  static const double playerBarHeight = 84.0;
+  static const double sidePaneWidth = 360.0;
+  static const double playerBarHeight = 80.0;
 
-  // Palette
-  static const Color background = Color(0xFF0C0C0E);
-  static const Color surface = Color(0xFF131316);
-  static const Color surfaceRaised = Color(0xFF1B1B1F);
-  static const Color border = Color(0x14FFFFFF);
-  static const Color hover = Color(0x0DFFFFFF);
-  static const Color textPrimary = Color(0xFFF4F4F5);
-  static const Color textSecondary = Color(0xFFA1A1AA);
+  // Type: Inter, bundled with the shared package
+  static const String fontFamily = 'packages/ascent_core/Inter';
+
+  // Palette: near-black with a hint of violet; colour comes from the music
+  static const Color background = Color(0xFF08070D);
+  static const Color surface = Color(0xFF110F18);
+  static const Color surfaceRaised = Color(0xFF1A1724);
+  static const Color border = Color(0x1AFFFFFF);
+  static const Color hover = Color(0x12FFFFFF);
+  static const Color textPrimary = Color(0xFFF6F4FB);
+  static const Color textSecondary = Color(0xFFADA8BD);
   // At least 4.5:1 against every surface, so small captions stay readable
-  static const Color textTertiary = Color(0xFF85858E);
-  static const Color defaultAccent = Color(0xFFF4F4F5);
+  static const Color textTertiary = Color(0xFF8E89A0);
+  static const Color defaultAccent = Color(0xFFF6F4FB);
   static const Color liked = Color(0xFFF43F5E);
+
+  // Glass: translucent white layers over the aurora (no live blur, which
+  // is heavy on some GPUs)
+  static const Color glass = Color(0x0FFFFFFF);
+  static const Color glassStrong = Color(0x1AFFFFFF);
+  static const Color glassBorder = Color(0x1FFFFFFF);
+  static const Color glassHighlight = Color(0x33FFFFFF);
+
+  /// Floating bars over scrolling content: dark enough to read on anything
+  static const Color glassPanel = Color(0xE6141220);
+
+  // Brand: the logo's aurora
+  static const Color brandViolet = Color(0xFF8B5CF6);
+  static const Color brandPink = Color(0xFFEC4899);
+  static const Color brandOrange = Color(0xFFFB923C);
+  static const Color brandBlue = Color(0xFF3B82F6);
+  static const LinearGradient brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [brandViolet, brandPink, brandOrange],
+  );
+
+  // Corner radii
+  static const double radiusSmall = 10;
+  static const double radiusCard = 16;
+  static const double radiusPanel = 24;
 
   // Status colors
   static const Color success = Color(0xFF4ADE80);
@@ -78,36 +107,36 @@ class AppFont {
   static const double bodyLarge = 15; // song titles on phones
   static const double title = 16; // list and dialog titles
   static const double heading = 20; // shelf and section titles
-  static const double headline = 24; // player titles
-  static const double display = 28; // page titles
-  static const double hero = 40; // collection and artist headers
+  static const double headline = 26; // player titles
+  static const double display = 32; // page titles
+  static const double hero = 48; // collection and artist headers
 }
 
 /// Text styles used the same way on many screens.
 class AppText {
   static const pageTitle = TextStyle(
     fontSize: AppFont.display,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.6,
+    fontWeight: FontWeight.w800,
+    letterSpacing: -1.0,
     color: AppConstants.textPrimary,
   );
   static const sectionTitle = TextStyle(
     fontSize: AppFont.heading,
     fontWeight: FontWeight.w700,
-    letterSpacing: -0.3,
+    letterSpacing: -0.5,
     color: AppConstants.textPrimary,
   );
   static const heroTitle = TextStyle(
     fontSize: AppFont.hero,
     fontWeight: FontWeight.w800,
-    letterSpacing: -1.2,
-    height: 1.05,
+    letterSpacing: -1.8,
+    height: 1.02,
     color: AppConstants.textPrimary,
   );
   static const overline = TextStyle(
     fontSize: AppFont.small,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.6,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.2,
     color: AppConstants.textSecondary,
   );
   static const meta = TextStyle(

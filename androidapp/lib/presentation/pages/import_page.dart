@@ -46,7 +46,9 @@ class _ImportPageState extends ConsumerState<ImportPage> {
 
   void _start() {
     FocusScope.of(context).unfocus();
-    ref.read(playlistImportProvider.notifier).import(_ctrl.text, intoPlaylistId: _target);
+    ref
+        .read(playlistImportProvider.notifier)
+        .import(_ctrl.text, intoPlaylistId: _target);
   }
 
   @override

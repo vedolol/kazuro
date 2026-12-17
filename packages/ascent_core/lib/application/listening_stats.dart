@@ -597,8 +597,7 @@ class ListeningStatsController extends StateNotifier<ListeningStats> {
     for (final entry in _others.entries) {
       if (entry.value.isEmpty) continue;
       final peer = byId[entry.key];
-      final platform =
-          entry.value.devicePlatform ?? peer?.platform ?? '';
+      final platform = entry.value.devicePlatform ?? peer?.platform ?? '';
       final fallbackName = platform == 'android'
           ? 'Phone'
           : (platform.isNotEmpty ? 'PC' : 'Other device');

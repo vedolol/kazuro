@@ -37,33 +37,32 @@ Set<String> effectiveTasteSelection(
     ? {for (final anchor in anchors.take(3)) anchor.name}
     : selected;
 
-final tasteLabRecommendationsProvider = FutureProvider.autoDispose<List<MusicTrack>>((
-  ref,
-) async {
-  final allTracks = ref.watch(tasteLabTracksProvider);
-  final anchors = ref.watch(tasteLabAnchorsProvider);
-  final selected = effectiveTasteSelection(
-    anchors,
-    ref.watch(tasteLabSelectionProvider),
-  );
-  final adventure = ref.watch(tasteLabAdventureProvider);
-  final round = ref.watch(tasteLabRoundProvider);
-  final seeds = allTracks
-      .where(
-        (track) => selected.contains(
-          RecommendationService.firstArtist(track.artist),
-        ),
-      )
-      .toList();
-  final found = await ref
-      .read(recommendationServiceProvider)
-      .forTracks(
-        seeds.isEmpty ? allTracks : seeds,
-        limit: 24,
-        round: round + (adventure * 5).round(),
+final tasteLabRecommendationsProvider =
+    FutureProvider.autoDispose<List<MusicTrack>>((ref) async {
+      final allTracks = ref.watch(tasteLabTracksProvider);
+      final anchors = ref.watch(tasteLabAnchorsProvider);
+      final selected = effectiveTasteSelection(
+        anchors,
+        ref.watch(tasteLabSelectionProvider),
       );
-  return ref.read(libraryControllerProvider).withoutHidden(found);
-});
+      final adventure = ref.watch(tasteLabAdventureProvider);
+      final round = ref.watch(tasteLabRoundProvider);
+      final seeds = allTracks
+          .where(
+            (track) => selected.contains(
+              RecommendationService.firstArtist(track.artist),
+            ),
+          )
+          .toList();
+      final found = await ref
+          .read(recommendationServiceProvider)
+          .forTracks(
+            seeds.isEmpty ? allTracks : seeds,
+            limit: 24,
+            round: round + (adventure * 5).round(),
+          );
+      return ref.read(libraryControllerProvider).withoutHidden(found);
+    });
 
 @visibleForTesting
 List<MusicTrack> tasteLabTracks(LibraryState library) {

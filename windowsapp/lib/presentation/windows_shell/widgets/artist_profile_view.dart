@@ -18,7 +18,6 @@ import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/presentation/music_map.dart';
 import 'package:ascent_core/application/discovery_controller.dart';
 
-
 import 'package:ascent_core/domain/models/artist_profile.dart';
 import 'package:ascent_core/domain/models/music_track.dart';
 import 'package:ascent_core/application/artist_credits.dart';
@@ -759,4 +758,3 @@ class _FollowButton extends ConsumerWidget {
     );
   }
 }
-

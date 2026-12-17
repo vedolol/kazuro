@@ -607,4 +607,3 @@ class _FollowButton extends ConsumerWidget {
     );
   }
 }
-

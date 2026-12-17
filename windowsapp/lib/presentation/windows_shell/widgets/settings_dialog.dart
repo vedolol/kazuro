@@ -12,8 +12,8 @@ import '../../../application/discord_presence_controller.dart';
 
 import 'package:ascent_core/application/sync_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
-import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/presentation/appearance_settings.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 
 import 'listening_stats_view.dart';
@@ -27,6 +27,7 @@ enum _SettingsTab {
   sync,
   discord,
   listening,
+  about,
 }
 
 /// Full-size settings window. Playback, audio shaping, voice commands, device
@@ -126,6 +127,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     _SettingsTab.sync => 'Devices',
     _SettingsTab.discord => 'Discord',
     _SettingsTab.listening => 'Listening stats',
+    _SettingsTab.about => 'About Kazuro',
   };
 
   IconData get _icon => switch (_tab) {
@@ -136,89 +138,102 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
     _SettingsTab.sync => LucideIcons.smartphone,
     _SettingsTab.discord => LucideIcons.messageCircle,
     _SettingsTab.listening => LucideIcons.chartNoAxesColumn,
+    _SettingsTab.about => LucideIcons.info,
   };
 
   @override
   Widget build(BuildContext context) {
-    final appearance = ref.watch(appearanceSettingsProvider);
     final size = MediaQuery.sizeOf(context);
-    final width = (size.width - 80).clamp(760.0, 940.0);
-    final height = (size.height - 80).clamp(520.0, 700.0);
+    final width = (size.width - 80).clamp(780.0, 1000.0);
+    final height = (size.height - 80).clamp(540.0, 740.0);
+    final color = _tabColor(_tab);
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.all(30),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(appearance.radius(1.5)),
-        side: const BorderSide(color: AppConstants.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: AppearanceSurface(
-        color: AppConstants.surface,
-        radiusScale: 1.5,
-        border: Border.all(color: AppConstants.border),
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Row(
-            children: [
-              _Sidebar(
-                selected: _tab,
-                onSelected: (tab) => setState(() => _tab = tab),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(28, 22, 18, 16),
-                      child: Row(
-                        children: [
-                          Icon(
-                            _icon,
-                            size: 19,
-                            color: AppConstants.textSecondary,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              _title,
-                              style: const TextStyle(
-                                fontSize: AppFont.headline,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.5,
-                                color: AppConstants.textPrimary,
-                              ),
-                            ),
-                          ),
-                          IconAction(
-                            icon: LucideIcons.x,
-                            size: 17,
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Divider(height: 1, color: AppConstants.border),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(28, 22, 28, 30),
-                        child: switch (_tab) {
-                          _SettingsTab.appearance =>
-                            const AppearanceSettingsPanel(),
-                          _SettingsTab.playback => _buildPlayback(),
-                          _SettingsTab.audio => _buildAudio(),
-                          _SettingsTab.voice => const VoiceCommandsSettings(),
-                          _SettingsTab.sync => _buildSync(),
-                          _SettingsTab.discord => _buildDiscord(),
-                          _SettingsTab.listening => const ListeningStatsView(),
-                        },
-                      ),
-                    ),
-                  ],
+      elevation: 0,
+      child: Container(
+        width: width,
+        height: height,
+        clipBehavior: Clip.antiAlias,
+        decoration: floatingDecoration(radius: 28)
+            .copyWith(color: const Color(0xF20E0C16)),
+        child: Stack(
+          children: [
+            // A glow in the colour of the open section
+            Positioned(
+              right: -160,
+              top: -200,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 400),
+                width: 520,
+                height: 520,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [color.withOpacity(0.22), color.withOpacity(0)],
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+            Row(
+              children: [
+                _Sidebar(
+                  selected: _tab,
+                  onSelected: (tab) => setState(() => _tab = tab),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(32, 26, 20, 18),
+                        child: Row(
+                          children: [
+                            _IconBadge(icon: _icon, color: color, size: 40),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                _title,
+                                style: const TextStyle(
+                                  fontSize: AppFont.headline,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.8,
+                                  color: AppConstants.textPrimary,
+                                ),
+                              ),
+                            ),
+                            IconAction(
+                              icon: LucideIcons.x,
+                              size: 18,
+                              tooltip: 'Close (Esc)',
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.fromLTRB(32, 4, 32, 32),
+                          child: switch (_tab) {
+                            _SettingsTab.appearance =>
+                              const AppearanceSettingsPanel(),
+                            _SettingsTab.playback => _buildPlayback(),
+                            _SettingsTab.audio => _buildAudio(),
+                            _SettingsTab.voice => const VoiceCommandsSettings(),
+                            _SettingsTab.sync => _buildSync(),
+                            _SettingsTab.discord => _buildDiscord(),
+                            _SettingsTab.listening =>
+                              const ListeningStatsView(),
+                            _SettingsTab.about => const _AboutPanel(),
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -729,6 +744,38 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
   }
 }
 
+Color _tabColor(_SettingsTab tab) => switch (tab) {
+  _SettingsTab.appearance => AppConstants.brandPink,
+  _SettingsTab.playback => AppConstants.brandViolet,
+  _SettingsTab.audio => AppConstants.brandOrange,
+  _SettingsTab.voice => AppConstants.success,
+  _SettingsTab.sync => AppConstants.brandBlue,
+  _SettingsTab.discord => const Color(0xFF5865F2),
+  _SettingsTab.listening => const Color(0xFF14B8A6),
+  _SettingsTab.about => AppConstants.textSecondary,
+};
+
+/// A rounded square in [color] with [icon]: marks each settings section.
+class _IconBadge extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  final double size;
+
+  const _IconBadge({required this.icon, required this.color, this.size = 30});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(size * 0.32),
+      color: color.withOpacity(0.18),
+      border: Border.all(color: color.withOpacity(0.3)),
+    ),
+    child: Icon(icon, size: size * 0.5, color: color),
+  );
+}
+
 class _Sidebar extends StatelessWidget {
   final _SettingsTab selected;
   final ValueChanged<_SettingsTab> onSelected;
@@ -737,55 +784,78 @@ class _Sidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const items = [
-      (_SettingsTab.appearance, LucideIcons.palette, 'Appearance'),
-      (_SettingsTab.playback, LucideIcons.play, 'Playback'),
-      (_SettingsTab.audio, LucideIcons.slidersHorizontal, 'Audio'),
-      (_SettingsTab.voice, LucideIcons.mic, 'Voice commands'),
-      (_SettingsTab.sync, LucideIcons.smartphone, 'Devices'),
-      (_SettingsTab.discord, LucideIcons.messageCircle, 'Discord'),
+    const groups = [
       (
-        _SettingsTab.listening,
-        LucideIcons.chartNoAxesColumn,
-        'Listening stats',
+        'App',
+        [
+          (_SettingsTab.appearance, LucideIcons.palette, 'Appearance'),
+          (_SettingsTab.playback, LucideIcons.play, 'Playback'),
+          (_SettingsTab.audio, LucideIcons.slidersHorizontal, 'Audio'),
+          (_SettingsTab.voice, LucideIcons.mic, 'Voice commands'),
+        ],
+      ),
+      (
+        'Connections',
+        [
+          (_SettingsTab.sync, LucideIcons.smartphone, 'Devices'),
+          (_SettingsTab.discord, LucideIcons.messageCircle, 'Discord'),
+        ],
+      ),
+      (
+        'You',
+        [
+          (
+            _SettingsTab.listening,
+            LucideIcons.chartNoAxesColumn,
+            'Listening stats',
+          ),
+          (_SettingsTab.about, LucideIcons.info, 'About'),
+        ],
       ),
     ];
     return Container(
-      width: 218,
-      color: AppConstants.surfaceRaised.withOpacity(0.55),
-      padding: const EdgeInsets.fromLTRB(12, 22, 12, 16),
+      width: 236,
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.22),
+        border: const Border(
+          right: BorderSide(color: AppConstants.glassBorder),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(14, 24, 14, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(12, 0, 12, 22),
-            child: Text(
-              'Settings',
-              style: TextStyle(
-                fontSize: AppFont.heading,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
-                color: AppConstants.textPrimary,
+            padding: EdgeInsets.fromLTRB(8, 0, 8, 22),
+            child: Text('Settings', style: AppText.sectionTitle),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (label, items) in groups) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                      child: Text(label.toUpperCase(), style: AppText.overline),
+                    ),
+                    for (final (tab, icon, title) in items)
+                      _SidebarItem(
+                        icon: icon,
+                        label: title,
+                        color: _tabColor(tab),
+                        selected: selected == tab,
+                        onTap: () => onSelected(tab),
+                      ),
+                    const SizedBox(height: 12),
+                  ],
+                ],
               ),
             ),
           ),
-          for (final (tab, icon, label) in items)
-            _SidebarItem(
-              icon: icon,
-              label: label,
-              selected: selected == tab,
-              onTap: () => onSelected(tab),
-            ),
-          const Spacer(),
           const Padding(
-            padding: EdgeInsets.fromLTRB(12, 0, 12, 2),
-            child: Text(
-              'Kazuro · 1.0.0',
-              style: TextStyle(
-                fontSize: AppFont.micro,
-                color: AppConstants.textTertiary,
-              ),
-            ),
+            padding: EdgeInsets.fromLTRB(8, 8, 8, 0),
+            child: KazuroWordmark(size: 20),
           ),
         ],
       ),
@@ -796,12 +866,14 @@ class _Sidebar extends StatelessWidget {
 class _SidebarItem extends StatefulWidget {
   final IconData icon;
   final String label;
+  final Color color;
   final bool selected;
   final VoidCallback onTap;
 
   const _SidebarItem({
     required this.icon,
     required this.label,
+    required this.color,
     required this.selected,
     required this.onTap,
   });
@@ -815,43 +887,145 @@ class _SidebarItemState extends State<_SidebarItem> {
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.selected || _hovered
-        ? AppConstants.textPrimary
-        : AppConstants.textSecondary;
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        onTap: widget.onTap,
-        child: Container(
-          height: 40,
-          margin: const EdgeInsets.only(bottom: 3),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: widget.selected
-                ? Colors.white.withOpacity(0.09)
-                : (_hovered ? AppConstants.hover : Colors.transparent),
-            borderRadius: BorderRadius.circular(8),
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          onTap: widget.onTap,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            height: 42,
+            margin: const EdgeInsets.only(bottom: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: widget.selected
+                  ? AppConstants.glassStrong
+                  : (_hovered ? AppConstants.glass : Colors.transparent),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: widget.selected
+                    ? AppConstants.glassBorder
+                    : Colors.transparent,
+              ),
+            ),
+            child: Row(
+              children: [
+                _IconBadge(icon: widget.icon, color: widget.color),
+                const SizedBox(width: 11),
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontSize: AppFont.body,
+                    fontWeight: widget.selected
+                        ? FontWeight.w700
+                        : FontWeight.w500,
+                    color: widget.selected || _hovered
+                        ? AppConstants.textPrimary
+                        : AppConstants.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The logo, the version and what Kazuro does and doesn't do with data.
+class _AboutPanel extends StatelessWidget {
+  const _AboutPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    const version = AppConstants.appVersion;
+    Widget point(IconData icon, String title, String text) => Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppConstants.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: AppFont.body,
+                    fontWeight: FontWeight.w600,
+                    color: AppConstants.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(text, style: AppText.meta.copyWith(height: 1.45)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GlassCard(
+          padding: const EdgeInsets.all(28),
           child: Row(
             children: [
-              Icon(widget.icon, size: 17, color: color),
-              const SizedBox(width: 11),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: AppFont.body,
-                  fontWeight: widget.selected
-                      ? FontWeight.w600
-                      : FontWeight.w500,
-                  color: color,
+              const KazuroLogo(size: 88),
+              const SizedBox(width: 24),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Kazuro', style: AppText.pageTitle),
+                    const SizedBox(height: 4),
+                    Text(
+                      version.isEmpty
+                          ? 'Development build'
+                          : 'Version $version',
+                      style: AppText.meta,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'A free, open music player. Made with Flutter.',
+                      style: TextStyle(
+                        fontSize: AppFont.body,
+                        color: AppConstants.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 24),
+        point(
+          LucideIcons.shieldCheck,
+          'No accounts, no tracking',
+          'No analytics and no sign-in. Your library, likes and listening '
+              'stats stay on this PC.',
+        ),
+        point(
+          LucideIcons.refreshCw,
+          'Sync only when you link a device',
+          'Linking sends your library to your other devices through the '
+              'Kazuro server, and nowhere else.',
+        ),
+        point(
+          LucideIcons.download,
+          'Updates',
+          'Kazuro checks the Kazuro server for a new version when it '
+              'starts.',
+        ),
+      ],
     );
   }
 }
@@ -873,27 +1047,22 @@ class SettingsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final appearance = ref.watch(appearanceSettingsProvider);
     return Container(
-      padding: const EdgeInsets.fromLTRB(18, 15, 16, 17),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.035),
-        borderRadius: BorderRadius.circular(appearance.radius()),
-        border: Border.all(color: AppConstants.border),
-      ),
+      padding: const EdgeInsets.fromLTRB(20, 18, 18, 20),
+      decoration: glassDecoration(radius: AppConstants.radiusCard + 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 17, color: AppConstants.textSecondary),
-              const SizedBox(width: 10),
+              Icon(icon, size: 18, color: AppConstants.textPrimary),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   title,
                   style: const TextStyle(
                     fontSize: AppFont.bodyLarge,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: AppConstants.textPrimary,
                   ),
                 ),
@@ -901,7 +1070,7 @@ class SettingsCard extends ConsumerWidget {
               if (trailing != null) trailing!,
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           child,
         ],
       ),
@@ -932,14 +1101,12 @@ class SettingsChip extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
           decoration: BoxDecoration(
-            color: selected
-                ? AppConstants.textPrimary
-                : Colors.white.withOpacity(0.06),
-            borderRadius: BorderRadius.circular(18),
+            color: selected ? AppConstants.textPrimary : AppConstants.glass,
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: selected ? Colors.transparent : AppConstants.border,
+              color: selected ? Colors.transparent : AppConstants.glassBorder,
             ),
           ),
           child: Text(

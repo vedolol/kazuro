@@ -321,9 +321,7 @@ class AudioPlayerController extends StateNotifier<AudioPlayerState> {
   }
 
   void _initPlayer() {
-    _player = Player(
-      configuration: const PlayerConfiguration(title: 'Kazuro'),
-    );
+    _player = Player(configuration: const PlayerConfiguration(title: 'Kazuro'));
 
     // Initial volume
     _player.setVolume(_mpvVolume(state.volume));

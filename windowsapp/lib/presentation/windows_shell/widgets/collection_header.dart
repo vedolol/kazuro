@@ -47,10 +47,26 @@ class CollectionHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (:tone, :accent) = watchCoverColors(ref, coverUrl, fallback: color);
 
-    return HeroBackdrop(
-      color: tone,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(32, 36, 32, 22),
+    final wash = tone == null ? AppConstants.brandViolet : toneDown(tone);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 500),
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppConstants.radiusPanel + 4),
+          border: Border.all(color: AppConstants.glassBorder),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              wash.withOpacity(0.75),
+              wash.withOpacity(0.25),
+              AppConstants.glass,
+            ],
+            stops: const [0, 0.55, 1],
+          ),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -59,7 +75,7 @@ class CollectionHeader extends ConsumerWidget {
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.45),

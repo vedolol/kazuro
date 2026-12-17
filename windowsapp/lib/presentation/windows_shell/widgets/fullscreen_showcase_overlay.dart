@@ -136,7 +136,7 @@ class _FullscreenShowcaseOverlayState
                                       constraints: const BoxConstraints(
                                         maxWidth: 440,
                                       ),
-                                      child: _NowPlayingColumn(
+                                      child: NowPlayingColumn(
                                         accent: theme.accentColor,
                                         onClose: onClose,
                                         idle: _idle,
@@ -312,14 +312,15 @@ class _ArtworkBackdropState extends State<_ArtworkBackdrop> {
   }
 }
 
-class _NowPlayingColumn extends ConsumerWidget {
+class NowPlayingColumn extends ConsumerWidget {
   final Color accent;
   final VoidCallback onClose;
 
   /// No recent input: only the artwork and the centred song name show.
   final bool idle;
 
-  const _NowPlayingColumn({
+  const NowPlayingColumn({
+    super.key,
     required this.accent,
     required this.onClose,
     required this.idle,

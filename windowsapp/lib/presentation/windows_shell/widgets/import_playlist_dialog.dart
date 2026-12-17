@@ -82,10 +82,9 @@ class _ImportPlaylistDialogState extends ConsumerState<ImportPlaylistDialog> {
                   borderSide: BorderSide.none,
                 ),
               ),
-              onSubmitted: (v) =>
-                  ref
-                      .read(playlistImportProvider.notifier)
-                      .import(v, intoPlaylistId: _target),
+              onSubmitted: (v) => ref
+                  .read(playlistImportProvider.notifier)
+                  .import(v, intoPlaylistId: _target),
             ),
 
             const SizedBox(height: 12),

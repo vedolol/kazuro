@@ -109,8 +109,7 @@ class _StatsPageState extends ConsumerState<StatsPage> {
                     child: EmptyState(
                       icon: LucideIcons.monitor,
                       title: 'No stats for this device yet',
-                      message:
-                          'Play a few songs on it or switch back to All devices.',
+                      message: 'Play a few songs on it or switch back to All devices.',
                     ),
                   )
                 else ...[

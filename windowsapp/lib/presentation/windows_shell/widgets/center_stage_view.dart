@@ -17,6 +17,7 @@ import 'package:ascent_core/application/lyrics_search_controller.dart';
 import 'package:ascent_core/application/recommendations.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 import 'package:ascent_core/presentation/ui.dart';
 import 'package:ascent_core/presentation/taste_lab.dart';
 import 'package:ascent_core/core/utils/share_links.dart';
@@ -29,6 +30,8 @@ import 'album_view.dart';
 import 'artist_profile_view.dart';
 import 'collection_header.dart';
 import 'downloads_view.dart';
+import 'library_view.dart';
+import 'lyrics_page.dart';
 import 'following_view.dart';
 import 'playlist_actions.dart';
 import 'playlist_edit_dialog.dart';
@@ -70,6 +73,8 @@ class CenterStageView extends ConsumerWidget {
           ActiveView.album => const AlbumView(),
           ActiveView.following => const FollowingView(),
           ActiveView.downloads => const DownloadsView(),
+          ActiveView.library => const LibraryView(),
+          ActiveView.lyrics => const LyricsPage(),
         },
       ),
     );
@@ -147,22 +152,53 @@ void _play(
 class _HomeView extends ConsumerWidget {
   const _HomeView();
 
-  String _greeting() {
-    final hour = DateTime.now().hour;
-    if (hour < 5) return 'Good night';
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final library = ref.watch(libraryControllerProvider);
+    final now = DateTime.now();
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+    const days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
 
     return ListView(
-      padding: const EdgeInsets.only(bottom: 32),
+      padding: const EdgeInsets.only(bottom: 24),
       children: [
-        PageHeader(title: _greeting()),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(32, 28, 32, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${days[now.weekday - 1]}, ${months[now.month - 1]} ${now.day}'
+                    .toUpperCase(),
+                style: AppText.overline,
+              ),
+              const SizedBox(height: 6),
+              Text(greetingFor(now), style: AppText.heroTitle),
+            ],
+          ),
+        ),
+        const _NowPlayingHero(),
         const _QuickPicks(),
         if (library.recentlyPlayed.isNotEmpty)
           _Shelf(
@@ -177,12 +213,284 @@ class _HomeView extends ConsumerWidget {
           tracks: library.withoutHidden(library.deezerCharts),
           isLoading: library.isLoadingTrending,
         ),
-        _Shelf(
-          title: 'Trending on Audius',
-          tracks: library.withoutHidden(library.trendingAudius),
-          isLoading: library.isLoadingTrending,
-        ),
       ],
+    );
+  }
+}
+
+/// The Explore tab before anything is typed: Taste Lab, moods and genres to
+/// search, and what is popular right now.
+class _ExploreHome extends ConsumerWidget {
+  final Widget modeSwitch;
+
+  const _ExploreHome({required this.modeSwitch});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final library = ref.watch(libraryControllerProvider);
+    final controller = ref.read(libraryControllerProvider.notifier);
+    return LayoutBuilder(
+      builder: (context, box) {
+        const pad = 32.0;
+        const gap = 14.0;
+        final width = box.maxWidth - pad * 2;
+        final columns = (width / 190).floor().clamp(2, 6);
+        final cell = (width - gap * (columns - 1)) / columns;
+        return ListView(
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
+            const PageHeader(
+              title: 'Explore',
+              subtitle: 'Find something new. Search anything with Ctrl + K.',
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(pad, 0, pad, 24),
+              child: Align(alignment: Alignment.centerLeft, child: modeSwitch),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(pad, 0, pad, 32),
+              child: Pressable(
+                label: 'Taste Lab',
+                radius: BorderRadius.circular(AppConstants.radiusPanel),
+                onPressed: () => controller.navigateTo(ActiveView.tasteLab),
+                builder: (context, hovered) => AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  height: 150,
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(
+                      AppConstants.radiusPanel,
+                    ),
+                    border: Border.all(
+                      color: hovered
+                          ? AppConstants.glassHighlight
+                          : AppConstants.glassBorder,
+                    ),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0xFF1E3A8A),
+                        Color(0xFF6D28D9),
+                        Color(0xFFBE185D),
+                      ],
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 72,
+                        height: 72,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.14),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: AppConstants.glassHighlight,
+                          ),
+                        ),
+                        child: const Icon(
+                          LucideIcons.flaskConical,
+                          size: 32,
+                          color: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(width: 22),
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Taste Lab',
+                              style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -1,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Mixes built from what you actually play, '
+                              'with a few surprises.',
+                              style: TextStyle(
+                                fontSize: AppFont.body,
+                                color: Colors.white.withOpacity(0.8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      AnimatedSlide(
+                        offset: Offset(hovered ? 0.15 : 0, 0),
+                        duration: const Duration(milliseconds: 200),
+                        child: const Icon(
+                          LucideIcons.arrowRight,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(pad, 0, pad, 14),
+              child: Text('Moods & genres', style: AppText.sectionTitle),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(pad, 0, pad, 32),
+              child: Wrap(
+                spacing: gap,
+                runSpacing: gap,
+                children: [
+                  for (final g in exploreGenres)
+                    SizedBox(
+                      width: cell,
+                      child: GenreTile(
+                        genre: g,
+                        onTap: () => controller.performSearch(g.$1),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            _Shelf(
+              title: 'Top charts',
+              tracks: library.withoutHidden(library.deezerCharts),
+              isLoading: library.isLoadingTrending,
+            ),
+            _Shelf(
+              title: 'Trending on Audius',
+              tracks: library.withoutHidden(library.trendingAudius),
+              isLoading: library.isLoadingTrending,
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The playing song as a big glass card at the top of Home, tinted with its
+/// cover colours. Hidden when nothing plays.
+class _NowPlayingHero extends ConsumerWidget {
+  const _NowPlayingHero();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final track = ref.watch(audioPlayerProvider.select((p) => p.currentTrack));
+    final isPlaying = ref.watch(audioPlayerProvider.select((p) => p.isPlaying));
+    final theme = ref.watch(dynamicThemeProvider);
+    if (track == null) return const SizedBox.shrink();
+    final nav = ref.read(libraryControllerProvider.notifier);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(32, 0, 32, 28),
+      child: Container(
+        height: 200,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppConstants.radiusPanel + 4),
+          border: Border.all(color: AppConstants.glassBorder),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              toneDown(theme.dominantColor).withOpacity(0.85),
+              toneDown(theme.vibrantColor).withOpacity(0.45),
+              AppConstants.glass,
+            ],
+            stops: const [0, 0.5, 1],
+          ),
+        ),
+        child: Row(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(22),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x80000000),
+                      blurRadius: 30,
+                      offset: Offset(0, 12),
+                    ),
+                  ],
+                ),
+                child: Artwork(url: track.artUrl, size: 156, radius: 18),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (isPlaying) ...[
+                        const PlayingBars(
+                          playing: true,
+                          color: Colors.white,
+                          size: 12,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Text(
+                        isPlaying ? 'NOW PLAYING' : 'PAUSED',
+                        style: AppText.overline.copyWith(
+                          color: Colors.white.withOpacity(0.8),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    track.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 34,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -1.2,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  ArtistsText(
+                    track,
+                    style: TextStyle(
+                      fontSize: AppFont.title,
+                      color: Colors.white.withOpacity(0.75),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      PlayButton(
+                        isPlaying: isPlaying,
+                        size: 44,
+                        color: Colors.white,
+                        onPressed: () => ref
+                            .read(audioPlayerProvider.notifier)
+                            .togglePlayPause(),
+                      ),
+                      const SizedBox(width: 12),
+                      PillButton(
+                        label: 'Lyrics',
+                        icon: LucideIcons.micVocal,
+                        onPressed: () => nav.navigateTo(ActiveView.lyrics),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 28),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -207,7 +515,7 @@ class _QuickPicks extends ConsumerWidget {
           cover: const IconCover(
             icon: LucideIcons.heart,
             color: AppConstants.liked,
-            size: 56,
+            size: 64,
             radius: 0,
           ),
           color: AppConstants.liked,
@@ -222,10 +530,10 @@ class _QuickPicks extends ConsumerWidget {
               ? const IconCover(
                   icon: LucideIcons.listMusic,
                   color: AppConstants.slate,
-                  size: 56,
+                  size: 64,
                   radius: 0,
                 )
-              : Artwork(url: playlist.displayCoverUrl, size: 56, radius: 0),
+              : Artwork(url: playlist.displayCoverUrl, size: 64, radius: 0),
           coverUrl: playlist.displayCoverUrl,
           title: playlist.name,
           tracks: playlist.tracks,
@@ -286,14 +594,15 @@ class _QuickPick extends ConsumerWidget {
     return Pressable(
       onPressed: onOpen,
       label: title,
-      radius: BorderRadius.circular(6),
+      radius: BorderRadius.circular(AppConstants.radiusCard),
       builder: (context, hovered) => AnimatedContainer(
-        duration: const Duration(milliseconds: 120),
-        height: 56,
+        duration: const Duration(milliseconds: 160),
+        height: 64,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(hovered ? 0.13 : 0.07),
-          borderRadius: BorderRadius.circular(6),
+        decoration: glassDecoration(
+          radius: AppConstants.radiusCard,
+          color: hovered ? AppConstants.glassStrong : AppConstants.glass,
+          highlighted: hovered,
         ),
         child: Row(
           children: [
@@ -449,17 +758,17 @@ class _Shelf extends StatelessWidget {
             child: Text(title, style: AppText.sectionTitle),
           ),
           SizedBox(
-            height: 222 * scale,
+            height: 240 * scale,
             child: tracks.isEmpty
                 ? SkeletonShelf(
-                    cardSize: 144 * scale,
+                    cardSize: 152 * scale,
                     spacing: 20 * scale,
                     padding: EdgeInsets.symmetric(horizontal: 32 * scale),
                   )
                 : HorizontalShelf(
-                    padding: EdgeInsets.symmetric(horizontal: 22 * scale),
+                    padding: EdgeInsets.symmetric(horizontal: 32 * scale),
                     itemCount: tracks.length,
-                    spacing: 4 * scale,
+                    spacing: 14 * scale,
                     itemBuilder: (_, i) =>
                         _TrackCard(track: tracks[i], queue: tracks),
                   ),
@@ -508,18 +817,23 @@ class _TrackCardState extends ConsumerState<_TrackCard> with _HoverPrefetch {
       label: widget.track.title,
       builder: (context, _) => AnimatedContainer(
         duration: const Duration(milliseconds: 120),
-        width: 164 * scale,
-        padding: EdgeInsets.all(10 * scale),
-        decoration: BoxDecoration(
-          color: _hovered ? AppConstants.hover : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
+        width: 176 * scale,
+        padding: EdgeInsets.all(12 * scale),
+        decoration: glassDecoration(
+          radius: AppConstants.radiusCard + 4,
+          color: _hovered ? AppConstants.glassStrong : AppConstants.glass,
+          highlighted: _hovered,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               children: [
-                Artwork(url: widget.track.artUrl, size: 144 * scale),
+                Artwork(
+                  url: widget.track.artUrl,
+                  size: 152 * scale,
+                  radius: 12,
+                ),
                 Positioned(
                   right: 8,
                   bottom: 8,
@@ -607,6 +921,21 @@ class _SearchViewState extends ConsumerState<_SearchView> {
     });
   }
 
+  Widget _modeSwitch(bool lyricsMode, LibraryState library) {
+    return PillTabs<bool>(
+      compact: true,
+      tabs: const [
+        PillTab(false, 'Songs & artists', icon: LucideIcons.music),
+        PillTab(true, 'Lyrics', icon: LucideIcons.quote),
+      ],
+      selected: lyricsMode,
+      onSelect: (lyrics) {
+        ref.read(lyricsSearchModeProvider.notifier).state = lyrics;
+        if (lyrics) _searchLyrics(library.searchQuery, _libraryTracks);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final library = ref.watch(libraryControllerProvider);
@@ -617,15 +946,13 @@ class _SearchViewState extends ConsumerState<_SearchView> {
       _searchLyrics(library.searchQuery, _libraryTracks);
     }
 
+    if (!lyricsMode && library.searchQuery.isEmpty) {
+      return _ExploreHome(modeSwitch: _modeSwitch(lyricsMode, library));
+    }
+
     final Widget body;
     if (lyricsMode) {
       body = _lyricsBody(context, library, lyrics);
-    } else if (library.searchQuery.isEmpty) {
-      body = const EmptyState(
-        icon: LucideIcons.search,
-        title: 'Search for music',
-        message: 'Find songs and artists — press Ctrl + K anytime.',
-      );
     } else if (library.isLoadingSearch && library.searchResults.isEmpty) {
       body = const SingleChildScrollView(
         physics: NeverScrollableScrollPhysics(),
@@ -658,9 +985,7 @@ class _SearchViewState extends ConsumerState<_SearchView> {
         PageHeader(
           title: lyricsMode
               ? 'Lyric search'
-              : (library.searchQuery.isEmpty
-                    ? 'Search'
-                    : 'Results for "${library.searchQuery}"'),
+              : 'Results for “${library.searchQuery}”',
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(
@@ -671,24 +996,7 @@ class _SearchViewState extends ConsumerState<_SearchView> {
           ),
           child: Row(
             children: [
-              ChoiceChip(
-                label: const Text('Songs'),
-                selected: !lyricsMode,
-                showCheckmark: false,
-                onSelected: (_) {
-                  ref.read(lyricsSearchModeProvider.notifier).state = false;
-                },
-              ),
-              const SizedBox(width: 8),
-              ChoiceChip(
-                label: const Text('Lyrics'),
-                selected: lyricsMode,
-                showCheckmark: false,
-                onSelected: (_) {
-                  ref.read(lyricsSearchModeProvider.notifier).state = true;
-                  _searchLyrics(library.searchQuery, _libraryTracks);
-                },
-              ),
+              _modeSwitch(lyricsMode, library),
               const Spacer(),
               if (lyricsMode) ...[
                 if (lyrics.indexing)

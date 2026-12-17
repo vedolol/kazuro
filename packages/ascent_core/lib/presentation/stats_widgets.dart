@@ -120,8 +120,8 @@ class StatsDeviceFilterBar extends ConsumerWidget {
             label: 'All devices',
             selected: scope == StatsScope.all,
             accent: accent,
-            onTap: () => ref.read(statsScopeProvider.notifier).state =
-                StatsScope.all,
+            onTap: () =>
+                ref.read(statsScopeProvider.notifier).state = StatsScope.all,
           ),
           if (hasPhones) ...[
             const SizedBox(width: 8),
@@ -141,8 +141,8 @@ class StatsDeviceFilterBar extends ConsumerWidget {
               label: 'PC',
               selected: scope == StatsScope.pc,
               accent: accent,
-              onTap: () => ref.read(statsScopeProvider.notifier).state =
-                  StatsScope.pc,
+              onTap: () =>
+                  ref.read(statsScopeProvider.notifier).state = StatsScope.pc,
             ),
           ],
           if (devices.length > 1)
@@ -253,10 +253,7 @@ class StatsHeroCard extends ConsumerWidget {
           padding: EdgeInsets.all(compact ? 16 : 20),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [
-                accent.withOpacity(0.22),
-                AppConstants.surfaceRaised,
-              ],
+              colors: [accent.withOpacity(0.22), AppConstants.surfaceRaised],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -265,11 +262,7 @@ class StatsHeroCard extends ConsumerWidget {
           ),
           child: Row(
             children: [
-              Artwork(
-                url: popular.artUrl,
-                size: compact ? 80 : 94,
-                radius: 10,
-              ),
+              Artwork(url: popular.artUrl, size: compact ? 80 : 94, radius: 10),
               SizedBox(width: compact ? 14 : 18),
               Expanded(
                 child: Column(
@@ -344,11 +337,7 @@ class StatsHeroCard extends ConsumerWidget {
                           ),
                         ),
                         if (playable != null)
-                          Icon(
-                            LucideIcons.play,
-                            size: 16,
-                            color: accent,
-                          ),
+                          Icon(LucideIcons.play, size: 16, color: accent),
                       ],
                     ),
                   ],
@@ -920,7 +909,9 @@ class StatsDeviceBreakdownCard extends ConsumerWidget {
                               minHeight: 4,
                               backgroundColor: AppConstants.border,
                               valueColor: AlwaysStoppedAnimation(
-                                d.isPhone ? AppConstants.info : AppConstants.violet,
+                                d.isPhone
+                                    ? AppConstants.info
+                                    : AppConstants.violet,
                               ),
                             ),
                           ),
@@ -1115,7 +1106,9 @@ class StatsSongRow extends ConsumerWidget {
                     value: ratio.clamp(0.02, 1.0),
                     minHeight: 2.5,
                     backgroundColor: AppConstants.border,
-                    valueColor: AlwaysStoppedAnimation(accent.withOpacity(0.65)),
+                    valueColor: AlwaysStoppedAnimation(
+                      accent.withOpacity(0.65),
+                    ),
                   ),
                 ),
               ),

@@ -120,10 +120,7 @@ class _ListeningStatsViewState extends ConsumerState<ListeningStatsView> {
           )
         else ...[
           if (popular != null)
-            StatsHeroCard(
-              popular: popular,
-              totalSeconds: stats.totalSeconds,
-            ),
+            StatsHeroCard(popular: popular, totalSeconds: stats.totalSeconds),
           const SizedBox(height: 12),
           StatsMetricGrid(stats: stats),
           const SizedBox(height: 14),
@@ -200,11 +197,7 @@ class _ListeningStatsViewState extends ConsumerState<ListeningStatsView> {
               if (constraints.maxWidth < 560) {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    songsCol,
-                    const SizedBox(height: 20),
-                    artistsCol,
-                  ],
+                  children: [songsCol, const SizedBox(height: 20), artistsCol],
                 );
               }
               return Row(

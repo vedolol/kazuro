@@ -4,10 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:ascent_core/core/constants/app_constants.dart';
-import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/presentation/continue_banner.dart';
 import 'package:ascent_core/presentation/listen_along_ui.dart';
-import 'package:ascent_core/presentation/ui.dart';
+import 'package:ascent_core/presentation/kazuro_ui.dart';
 
 import 'pages/home_page.dart';
 import 'pages/library_page.dart';
@@ -31,8 +30,6 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tab = ref.watch(shellTabProvider);
     final tabNavigator = tabNavigatorKeys[tab]!;
-    final appearance = ref.watch(appearanceSettingsProvider);
-
     final pages = IndexedStack(
       index: tab.index,
       children: [
@@ -70,46 +67,47 @@ class AppShell extends ConsumerWidget {
       },
       child: Scaffold(
         extendBody: true,
-        body: appearance.playerPosition == DockPosition.top
-            ? Column(
-                children: [
-                  SafeArea(bottom: false, child: controls),
-                  Expanded(child: pages),
-                ],
-              )
-            : pages,
-        bottomNavigationBar: appearance.playerPosition == DockPosition.bottom
-            ? controls
-            : null,
+        backgroundColor: Colors.transparent,
+        body: pages,
+        bottomNavigationBar: controls,
       ),
     );
   }
 }
 
-class _ShellControls extends ConsumerWidget {
+class _ShellControls extends StatelessWidget {
   final ShellTab current;
   final ValueChanged<ShellTab> onSelect;
 
   const _ShellControls({required this.current, required this.onSelect});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final appearance = ref.watch(appearanceSettingsProvider);
-    final nav = _NavBar(current: current, onSelect: onSelect);
-    const player = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [ListenAlongBanner(), ContinueBanner(), MiniPlayer()],
-    );
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: appearance.navigationPosition == NavigationPosition.leading
-          ? [nav, player]
-          : [player, nav],
-    );
-    return AppearanceSurface(
-      radiusScale: 0,
-      color: AppConstants.background,
-      child: content,
+  Widget build(BuildContext context) {
+    // Pages scroll under a fade into the background, with the mini player
+    // and the pill navigation floating on top
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppConstants.background.withOpacity(0),
+            AppConstants.background.withOpacity(0.92),
+            AppConstants.background,
+          ],
+          stops: const [0, 0.14, 1],
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 18),
+          const ListenAlongBanner(),
+          const ContinueBanner(),
+          const MiniPlayer(),
+          _NavBar(current: current, onSelect: onSelect),
+        ],
+      ),
     );
   }
 }
@@ -125,45 +123,46 @@ class _NavBar extends StatelessWidget {
     Widget item(ShellTab tab, IconData icon, String label) {
       final selected = tab == current;
       final color = selected
-          ? AppConstants.textPrimary
-          : AppConstants.textTertiary;
+          ? AppConstants.background
+          : AppConstants.textSecondary;
       return Expanded(
+        flex: selected ? 5 : 3,
         child: Semantics(
           selected: selected,
           button: true,
           label: label,
           excludeSemantics: true,
-          child: InkResponse(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: () => onSelect(tab),
-            radius: 36,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              height: 48,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                color: selected ? AppConstants.textPrimary : Colors.transparent,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // A pill behind the current tab's icon
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    curve: Curves.easeOutCubic,
-                    width: selected ? 60 : 36,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? Colors.white.withOpacity(0.12)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(15),
+                  Icon(icon, size: 21, color: color),
+                  if (selected) ...[
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: TextStyle(
+                          fontSize: AppFont.body,
+                          fontWeight: FontWeight.w700,
+                          color: color,
+                        ),
+                      ),
                     ),
-                    child: Icon(icon, size: 22, color: color),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: AppFont.small,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: color,
-                    ),
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -172,15 +171,23 @@ class _NavBar extends StatelessWidget {
       );
     }
 
-    return Container(
-      color: Colors.transparent,
-      padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-      child: Row(
-        children: [
-          item(ShellTab.home, LucideIcons.house, 'Home'),
-          item(ShellTab.search, LucideIcons.search, 'Search'),
-          item(ShellTab.library, LucideIcons.library, 'Library'),
-        ],
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        MediaQuery.paddingOf(context).bottom + 10,
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(5),
+        decoration: floatingDecoration(radius: 999),
+        child: Row(
+          children: [
+            item(ShellTab.home, LucideIcons.house, 'Home'),
+            item(ShellTab.search, LucideIcons.compass, 'Explore'),
+            item(ShellTab.library, LucideIcons.libraryBig, 'Library'),
+          ],
+        ),
       ),
     );
   }

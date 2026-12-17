@@ -303,8 +303,7 @@ class _WordSyncedLyricWidgetState extends ConsumerState<WordSyncedLyricWidget>
           previous?.isBuffering == next.isBuffering) {
         return;
       }
-      final jumped =
-          (next.position - _clock.value).inMilliseconds.abs() > 1500;
+      final jumped = (next.position - _clock.value).inMilliseconds.abs() > 1500;
       _clock.report(next.position, DateTime.now(), playing: next.isPlaying);
       _position.value = _clock.value;
       _wake();

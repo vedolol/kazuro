@@ -58,7 +58,10 @@ class _UpdateScreen extends ConsumerWidget {
       ),
       child: Text(
         update.downloaded ? 'Install' : 'Update now',
-        style: const TextStyle(fontSize: AppFont.bodyLarge, fontWeight: FontWeight.w600),
+        style: const TextStyle(
+          fontSize: AppFont.bodyLarge,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
     final progress = update.busy
