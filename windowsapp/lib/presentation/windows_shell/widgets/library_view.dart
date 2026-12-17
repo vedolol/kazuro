@@ -120,7 +120,7 @@ class _LibraryViewState extends ConsumerState<LibraryView> {
                         LucideIcons.userCheck,
                         'Following',
                         '${artists.length} artists',
-                        AppConstants.brandViolet,
+                        AppConstants.accentBlue,
                         ActiveView.following,
                       ),
                       if (library.hiddenTracks.isNotEmpty)
@@ -298,7 +298,7 @@ class _LikedBanner extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF9D2B6B), Color(0xFF5B2A9E), Color(0xFF241B4D)],
+            colors: [Color(0xFF2563EB), Color(0xFF1E40AF), Color(0xFF0B1A3D)],
           ),
         ),
         child: Stack(
@@ -510,7 +510,7 @@ class _PlaylistCard extends ConsumerWidget {
                   playlist.displayCoverUrl == null
                       ? IconCover(
                           icon: LucideIcons.listMusic,
-                          color: AppConstants.brandViolet,
+                          color: AppConstants.accentBlue,
                           size: inner,
                           radius: 12,
                         )

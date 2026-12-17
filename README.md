@@ -13,8 +13,12 @@
   <a href="#features">Features</a> ·
   <a href="#where-the-music-comes-from">Where the music comes from</a> ·
   <a href="#privacy">Privacy</a> ·
-  <a href="#build-it-yourself">Build it yourself</a>
+  <a href="#build-it-yourself">Build it yourself</a> ·
+  <a href="#made-by-ai">Made by AI</a>
 </p>
+
+> [!NOTE]
+> **Kazuro was built entirely by AI.** It's an experiment to see whether AI can make a real, free music app that can compete with the paid ones. Every line of code, the design, the logo and this README were written by [Claude](https://claude.com/claude-code); a person only gave directions and tested it. More in [Made by AI](#made-by-ai).
 
 ---
 
@@ -162,6 +166,21 @@ Pull requests are welcome. Never commit API keys, tokens or signing keys (`key.p
 ## Disclaimer
 
 Kazuro is a personal, non-commercial project for listening to music that's already freely available online. Using it may go against the terms of service of some of the services above. You're responsible for how you use it.
+
+## Made by AI
+
+Kazuro is an experiment: **can AI build a real music app, free for everyone, that holds up against the paid ones?**
+
+Everything here was written by AI ([Claude](https://claude.com/claude-code), through Claude Code):
+
+- the code of both apps and the server
+- the design, the logo and the screenshots
+- the tests, the installers and the releases
+- this README
+
+The person behind the project only said what they wanted, made the decisions and tried the apps. No code was written by hand.
+
+That also means there will be rough edges. If something breaks, [open an issue](https://github.com/vedolol/kazuro/issues).
 
 ## License
 

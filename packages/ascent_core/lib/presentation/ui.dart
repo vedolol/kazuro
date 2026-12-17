@@ -257,7 +257,7 @@ class AppearanceDialog extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         decoration: floatingDecoration(
           radius: AppConstants.radiusPanel * radiusScale.clamp(0.5, 1.2),
-        ).copyWith(color: const Color(0xF70E0C16)),
+        ).copyWith(color: const Color(0xF70A0C12)),
         child: child,
       ),
     );

@@ -54,9 +54,8 @@ class CollectionAppBar extends ConsumerWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:tone, accent: _) = watchCoverColors(ref, coverUrl, fallback: color);
     final filled = Color.alphaBlend(
-      toneDown(tone ?? AppConstants.surfaceRaised).withOpacity(0.55),
+      AppConstants.accentNavy.withOpacity(0.7),
       AppConstants.background,
     );
     return AnimatedBuilder(
@@ -130,12 +129,12 @@ class CollectionHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:tone, :accent) = watchCoverColors(ref, coverUrl, fallback: color);
+    final (tone: _, :accent) = watchCoverColors(ref, coverUrl, fallback: color);
     final detailText = details.where((d) => d.isNotEmpty).join(' · ');
     final about = description?.trim() ?? '';
 
     return HeroBackdrop(
-      color: tone,
+      color: AppConstants.accentDeep,
       child: Padding(
         // The body's top padding already includes the app bar
         padding: EdgeInsets.fromLTRB(

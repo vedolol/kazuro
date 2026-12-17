@@ -270,9 +270,9 @@ class _ExploreHome extends ConsumerWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0xFF1E3A8A),
-                        Color(0xFF6D28D9),
-                        Color(0xFFBE185D),
+                        Color(0xFF0B1A3D),
+                        Color(0xFF1D4ED8),
+                        Color(0xFF0EA5E9),
                       ],
                     ),
                   ),
@@ -382,7 +382,6 @@ class _NowPlayingHero extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final track = ref.watch(audioPlayerProvider.select((p) => p.currentTrack));
     final isPlaying = ref.watch(audioPlayerProvider.select((p) => p.isPlaying));
-    final theme = ref.watch(dynamicThemeProvider);
     if (track == null) return const SizedBox.shrink();
     final nav = ref.read(libraryControllerProvider.notifier);
     return Padding(
@@ -397,8 +396,8 @@ class _NowPlayingHero extends ConsumerWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              toneDown(theme.dominantColor).withOpacity(0.85),
-              toneDown(theme.vibrantColor).withOpacity(0.45),
+              AppConstants.accentDeep.withOpacity(0.75),
+              AppConstants.accentNavy.withOpacity(0.6),
               AppConstants.glass,
             ],
             stops: const [0, 0.5, 1],

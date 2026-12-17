@@ -451,9 +451,9 @@ class _ExploreBody extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF1E3A8A),
-                  Color(0xFF6D28D9),
-                  Color(0xFFBE185D),
+                  Color(0xFF0B1A3D),
+                  Color(0xFF1D4ED8),
+                  Color(0xFF0EA5E9),
                 ],
               ),
             ),

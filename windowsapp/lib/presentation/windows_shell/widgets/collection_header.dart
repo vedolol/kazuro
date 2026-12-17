@@ -45,9 +45,9 @@ class CollectionHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (:tone, :accent) = watchCoverColors(ref, coverUrl, fallback: color);
+    final (tone: _, :accent) = watchCoverColors(ref, coverUrl, fallback: color);
 
-    final wash = tone == null ? AppConstants.brandViolet : toneDown(tone);
+    const wash = AppConstants.accentDeep;
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
       child: AnimatedContainer(
@@ -60,8 +60,8 @@ class CollectionHeader extends ConsumerWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              wash.withOpacity(0.75),
-              wash.withOpacity(0.25),
+              wash.withOpacity(0.6),
+              AppConstants.accentNavy.withOpacity(0.5),
               AppConstants.glass,
             ],
             stops: const [0, 0.55, 1],

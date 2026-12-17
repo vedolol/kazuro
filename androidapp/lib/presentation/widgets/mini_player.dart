@@ -30,12 +30,10 @@ class MiniPlayer extends ConsumerWidget {
     if (track == null) return const SizedBox.shrink();
     final artists = watchArtistNames(ref, track);
     final controller = ref.read(audioPlayerProvider.notifier);
-    final solidBackground = theme.isExtracted
-        ? Color.alphaBlend(
-            toneDown(theme.dominantColor).withOpacity(0.85),
-            AppConstants.surfaceRaised,
-          )
-        : AppConstants.surfaceRaised;
+    final solidBackground = Color.alphaBlend(
+      AppConstants.accentDeep.withOpacity(0.28),
+      AppConstants.surfaceRaised,
+    );
     final background = appearance.isFrosted
         ? solidBackground.withOpacity(appearance.surfaceOpacity)
         : solidBackground;

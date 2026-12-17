@@ -156,7 +156,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         height: height,
         clipBehavior: Clip.antiAlias,
         decoration: floatingDecoration(radius: 28)
-            .copyWith(color: const Color(0xF20E0C16)),
+            .copyWith(color: const Color(0xF20A0C12)),
         child: Stack(
           children: [
             // A glow in the colour of the open section
@@ -745,9 +745,9 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
 }
 
 Color _tabColor(_SettingsTab tab) => switch (tab) {
-  _SettingsTab.appearance => AppConstants.brandPink,
-  _SettingsTab.playback => AppConstants.brandViolet,
-  _SettingsTab.audio => AppConstants.brandOrange,
+  _SettingsTab.appearance => AppConstants.accentSky,
+  _SettingsTab.playback => AppConstants.accentBlue,
+  _SettingsTab.audio => AppConstants.accentDeep,
   _SettingsTab.voice => AppConstants.success,
   _SettingsTab.sync => AppConstants.brandBlue,
   _SettingsTab.discord => const Color(0xFF5865F2),

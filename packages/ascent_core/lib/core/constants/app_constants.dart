@@ -23,17 +23,17 @@ class AppConstants {
   // Type: Inter, bundled with the shared package
   static const String fontFamily = 'packages/ascent_core/Inter';
 
-  // Palette: near-black with a hint of violet; colour comes from the music
-  static const Color background = Color(0xFF08070D);
-  static const Color surface = Color(0xFF110F18);
-  static const Color surfaceRaised = Color(0xFF1A1724);
+  // Palette: black, with blue gradients
+  static const Color background = Color(0xFF030407);
+  static const Color surface = Color(0xFF0B0D12);
+  static const Color surfaceRaised = Color(0xFF13161E);
   static const Color border = Color(0x1AFFFFFF);
   static const Color hover = Color(0x12FFFFFF);
-  static const Color textPrimary = Color(0xFFF6F4FB);
-  static const Color textSecondary = Color(0xFFADA8BD);
+  static const Color textPrimary = Color(0xFFF4F6FA);
+  static const Color textSecondary = Color(0xFFA7AEBD);
   // At least 4.5:1 against every surface, so small captions stay readable
-  static const Color textTertiary = Color(0xFF8E89A0);
-  static const Color defaultAccent = Color(0xFFF6F4FB);
+  static const Color textTertiary = Color(0xFF8A92A3);
+  static const Color defaultAccent = Color(0xFFF4F6FA);
   static const Color liked = Color(0xFFF43F5E);
 
   // Glass: translucent white layers over the aurora (no live blur, which
@@ -44,9 +44,20 @@ class AppConstants {
   static const Color glassHighlight = Color(0x33FFFFFF);
 
   /// Floating bars over scrolling content: dark enough to read on anything
-  static const Color glassPanel = Color(0xE6141220);
+  static const Color glassPanel = Color(0xE60F1219);
 
-  // Brand: the logo's aurora
+  // The interface's blues: gradients, glows and highlights
+  static const Color accentBlue = Color(0xFF3B82F6);
+  static const Color accentSky = Color(0xFF38BDF8);
+  static const Color accentDeep = Color(0xFF1D4ED8);
+  static const Color accentNavy = Color(0xFF0B1A3D);
+  static const LinearGradient blueGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF2563EB), Color(0xFF1E40AF), accentNavy],
+  );
+
+  // Brand: the logo's own colours (match the app icon)
   static const Color brandViolet = Color(0xFF8B5CF6);
   static const Color brandPink = Color(0xFFEC4899);
   static const Color brandOrange = Color(0xFFFB923C);

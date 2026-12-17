@@ -169,16 +169,16 @@ class AscentMusicApp extends ConsumerWidget {
             selectionHandleColor: AppConstants.textPrimary,
           ),
           bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: Color(0xF70E0C16),
-          surfaceTintColor: Colors.transparent,
-          showDragHandle: true,
-          dragHandleColor: AppConstants.textTertiary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-            side: BorderSide(color: AppConstants.glassBorder),
+            backgroundColor: Color(0xF70A0C12),
+            surfaceTintColor: Colors.transparent,
+            showDragHandle: true,
+            dragHandleColor: AppConstants.textTertiary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+              side: BorderSide(color: AppConstants.glassBorder),
+            ),
           ),
-        ),
-        dialogTheme: DialogThemeData(
+          dialogTheme: DialogThemeData(
             backgroundColor: appearance.isFrosted
                 ? AppConstants.surfaceRaised.withOpacity(
                     appearance.surfaceOpacity,

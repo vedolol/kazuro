@@ -61,7 +61,10 @@ class _BottomPlayerDeckState extends ConsumerState<BottomPlayerDeck> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [accent.withOpacity(0.16), Colors.transparent],
+                    colors: [
+                      AppConstants.accentBlue.withOpacity(0.18),
+                      Colors.transparent,
+                    ],
                     stops: const [0, 0.4],
                   ),
                 ),
