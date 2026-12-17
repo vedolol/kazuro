@@ -162,3 +162,9 @@ Pull requests are welcome. Never commit API keys, tokens or signing keys (`key.p
 ## Disclaimer
 
 Kazuro is a personal, non-commercial project for listening to music that's already freely available online. Using it may go against the terms of service of some of the services above. You're responsible for how you use it.
+
+## License
+
+Kazuro is free software under the [GNU General Public License v3.0](LICENSE). You can use, study, change and share it. If you share a modified version, it must stay under the same license, with its source code available.
+
+The bundled Inter font is under the SIL Open Font License ([`packages/ascent_core/assets/fonts/Inter-LICENSE.txt`](packages/ascent_core/assets/fonts/Inter-LICENSE.txt)).
