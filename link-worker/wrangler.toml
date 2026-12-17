@@ -1,0 +1,68 @@
+# Cloudflare Worker that serves ascent.music song links.
+# Deploy steps are in README.md.
+name = "ascent-music-links"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+
+# Serve the worker on the link domain (must match shareDomain in the app).
+# Also on <name>.<account>.workers.dev: the apps' sync connections use that
+# address, which isn't behind the domain's bot check.
+workers_dev = true
+preview_urls = false
+
+routes = [
+  { pattern = "music.kazuro.lol", custom_domain = true },
+  # The apps' sync, listen along, shared playlists and update checks
+  { pattern = "sync.kazuro.lol", custom_domain = true }
+]
+
+[vars]
+# The Android app and its signing certificate, so music.kazuro.lol links
+# open it directly (served as /.well-known/assetlinks.json).
+ANDROID_PACKAGE = "com.ascent.ascent_music"
+ANDROID_SHA256 = "97:75:EC:99:75:6B:0C:40:96:1B:D9:E4:3F:DD:4E:FC:72:54:DD:55:23:CC:E2:58:D3:A4:7E:37:57:08:12:90"
+
+# Library sync between devices (src/sync.js)
+[[durable_objects.bindings]]
+name = "SYNC_SPACES"
+class_name = "SyncSpace"
+
+[[durable_objects.bindings]]
+name = "SYNC_PAIRING"
+class_name = "SyncPairing"
+
+[[durable_objects.bindings]]
+name = "PLAYLIST_SHARES"
+class_name = "PlaylistShare"
+
+# Listen along rooms: one code directory, one object per live room
+# (src/listen.js)
+[[durable_objects.bindings]]
+name = "LISTEN_DIRECTORY"
+class_name = "ListenDirectory"
+
+[[durable_objects.bindings]]
+name = "LISTEN_ROOMS"
+class_name = "ListenRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SyncSpace", "SyncPairing"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PlaylistShare"]
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Analytics"]
+
+[[migrations]]
+tag = "v4"
+new_sqlite_classes = ["ListenDirectory", "ListenRoom"]
+
+# v5: listening reports and the admin panel were removed; this deletes the
+# Analytics object and everything it stored.
+[[migrations]]
+tag = "v5"
+deleted_classes = ["Analytics"]

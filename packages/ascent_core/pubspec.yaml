@@ -1,0 +1,32 @@
+name: ascent_core
+description: Shared logic of the Kazuro Windows and Android apps.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.13.5
+
+dependencies:
+  flutter:
+    sdk: flutter
+  media_kit: ^1.2.6
+  flutter_riverpod: 2.6.1
+  dio: ^5.11.1
+  shared_preferences: ^2.5.6
+  cached_network_image: ^4.0.5
+  palette_generator: ^0.3.3+7
+  file_picker: ^13.1.0
+  image: ^4.12.0
+  path_provider: ^2.1.6
+  intl: ^0.20.3
+  uuid: ^4.6.0
+  path: 1.9.1
+  youtube_explode_dart: ^3.1.0
+  crypto: ^3.0.7
+  lucide_icons_flutter: ^4.0.1
+  audio_metadata_reader: ^1.8.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0

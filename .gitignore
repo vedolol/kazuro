@@ -1,0 +1,41 @@
+# Build output (finished apps go to GitHub Releases, see AGENTS.md)
+**/build/
+**/dist/
+**/.dart_tool/
+**/.flutter-plugins-dependencies
+
+# Editors
+**/.idea/
+*.iml
+.vscode/
+
+# Android signing: never commit (back these up somewhere safe instead)
+**/key.properties
+**/*.jks
+**/*.keystore
+**/local.properties
+
+# Bundled yt-dlp binaries (31 MB); restore with windowsapp/tool/fetch_yt_dlp.ps1
+windowsapp/windows/bundle/
+
+# Cloudflare Worker
+link-worker/.wrangler/
+link-worker/node_modules/
+link-worker/.dev.vars
+
+# Leftovers
+androidapp/ascent-control-check.png
+*.log
+
+# Secrets: never commit (tool/git-hooks/pre-commit also blocks these)
+.env
+.env.*
+**/google-services.json
+**/GoogleService-Info.plist
+**/credentials.json
+*.pem
+*.p12
+*.pfx
+
+# The server address for your own builds (see AGENTS.md)
+server.local.json
