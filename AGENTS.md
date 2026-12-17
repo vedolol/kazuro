@@ -11,7 +11,7 @@
 
 ## After every change: publish a release
 
-After each change to either app, build both apps and put the newest executables in a new GitHub release on this repo, **vedolol/kazuro**. (The old vedolol/ascent-music-releases is only a fallback for the update server; don't publish there.)
+After each change to either app, build both apps and put the newest executables in a new GitHub release on this repo, **vedolol/kazuro**.
 
 ```powershell
 # Windows: one installer exe (Inno Setup, installed per-user via winget JRSoftware.InnoSetup)

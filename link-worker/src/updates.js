@@ -7,10 +7,9 @@
 //   GET /update/latest                  {tag, version, notes, publishedAt, windows, android}
 //   GET /update/download/<tag>/<file>   redirects to the file's download
 
-// Repos by GitHub id, so renaming the account or a repo doesn't break
-// updates: vedolol/kazuro first, then the old vedolol/ascent-music-releases
-// for as long as the first can't be read.
-const REPO_IDS = ['1500853328', '1431273250'];
+// vedolol/kazuro by its GitHub id, so renaming the account or the repo
+// doesn't break updates.
+const REPO_IDS = ['1500853328'];
 const ASSETS = { windows: 'ascent.music-setup.exe', android: 'ascent.music.apk' };
 
 let cached = null; // {at, etag, repo, release}
