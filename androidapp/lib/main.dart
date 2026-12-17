@@ -157,7 +157,7 @@ class AscentMusicApp extends ConsumerWidget {
           scaffoldBackgroundColor: appearance.isFrosted
               ? Colors.transparent
               : AppConstants.background,
-          colorScheme: const ColorScheme.dark(
+          colorScheme: ColorScheme.dark(
             primary: AppConstants.textPrimary,
             surface: AppConstants.surface,
           ),
@@ -168,8 +168,8 @@ class AscentMusicApp extends ConsumerWidget {
             selectionColor: Colors.white.withOpacity(0.2),
             selectionHandleColor: AppConstants.textPrimary,
           ),
-          bottomSheetTheme: const BottomSheetThemeData(
-            backgroundColor: Color(0xF70A0C12),
+          bottomSheetTheme: BottomSheetThemeData(
+            backgroundColor: AppConstants.popover,
             surfaceTintColor: Colors.transparent,
             showDragHandle: true,
             dragHandleColor: AppConstants.textTertiary,

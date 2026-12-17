@@ -757,7 +757,7 @@ class _Place extends StatelessWidget {
     ),
     child: Text(
       '$number',
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: AppFont.micro,
         fontWeight: FontWeight.w700,
         color: AppConstants.background,

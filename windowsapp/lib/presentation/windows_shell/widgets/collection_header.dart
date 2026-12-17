@@ -47,7 +47,7 @@ class CollectionHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final (tone: _, :accent) = watchCoverColors(ref, coverUrl, fallback: color);
 
-    const wash = AppConstants.accentDeep;
+    final wash = AppConstants.accentDeep;
     return Padding(
       padding: const EdgeInsets.fromLTRB(32, 20, 32, 20),
       child: AnimatedContainer(

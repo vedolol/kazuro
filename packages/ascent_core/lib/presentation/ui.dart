@@ -185,7 +185,7 @@ class IconCover extends ConsumerWidget {
 /// and blurs content behind it using the user's live appearance values.
 class AppearanceSurface extends ConsumerWidget {
   final Widget child;
-  final Color color;
+  final Color? color;
   final double radiusScale;
   final Border? border;
 
@@ -201,7 +201,7 @@ class AppearanceSurface extends ConsumerWidget {
   const AppearanceSurface({
     super.key,
     required this.child,
-    this.color = AppConstants.surfaceRaised,
+    this.color,
     this.radiusScale = 1,
     this.border,
     this.opacityScale = 1,
@@ -212,12 +212,13 @@ class AppearanceSurface extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(appearanceSettingsProvider);
     final radius = BorderRadius.circular(appearance.radius(radiusScale));
+    final fill = color ?? AppConstants.surfaceRaised;
     final decoration = BoxDecoration(
       color: appearance.isFrosted
-          ? color.withOpacity(
+          ? fill.withOpacity(
               (appearance.surfaceOpacity * opacityScale).clamp(0.0, 1.0),
             )
-          : color,
+          : fill,
       borderRadius: radius,
       border: border,
     );
@@ -257,7 +258,7 @@ class AppearanceDialog extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         decoration: floatingDecoration(
           radius: AppConstants.radiusPanel * radiusScale.clamp(0.5, 1.2),
-        ).copyWith(color: const Color(0xF70A0C12)),
+        ).copyWith(color: AppConstants.popover),
         child: child,
       ),
     );
@@ -480,7 +481,7 @@ class PlayButton extends StatelessWidget {
               ? SizedBox(
                   width: size * 0.4,
                   height: size * 0.4,
-                  child: const CircularProgressIndicator(
+                  child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: AppConstants.background,
                   ),

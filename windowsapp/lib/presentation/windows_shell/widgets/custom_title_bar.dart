@@ -70,31 +70,90 @@ class _CustomTitleBarState extends ConsumerState<CustomTitleBar>
     );
     final nav = ref.read(libraryControllerProvider.notifier);
     final narrow = MediaQuery.sizeOf(context).width < 1240;
+    // Room the side controls leave for the centred tabs
+    final tabsWidth = narrow ? 180.0 : 420.0;
     return SizedBox(
       height: AppConstants.titleBarHeight,
-      child: Row(
+      // The tabs sit in a Stack so they're centred on the window itself,
+      // whatever the two sides hold
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          Expanded(
-            child: Row(
-              children: [
-                const SizedBox(width: 18),
-                const DragToMoveArea(child: KazuroWordmark(size: 26)),
-                const SizedBox(width: 18),
-                _NavButton(
-                  icon: LucideIcons.chevronLeft,
-                  tooltip: 'Back (Alt + ←)',
-                  enabled: history.canGoBack,
-                  onTap: ref.read(navigationProvider.notifier).goBack,
+          Row(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    const SizedBox(width: 18),
+                    const DragToMoveArea(child: KazuroWordmark(size: 26)),
+                    const SizedBox(width: 18),
+                    _NavButton(
+                      icon: LucideIcons.chevronLeft,
+                      tooltip: 'Back (Alt + ←)',
+                      enabled: history.canGoBack,
+                      onTap: ref.read(navigationProvider.notifier).goBack,
+                    ),
+                    _NavButton(
+                      icon: LucideIcons.chevronRight,
+                      tooltip: 'Forward (Alt + →)',
+                      enabled: history.canGoForward,
+                      onTap: ref.read(navigationProvider.notifier).goForward,
+                    ),
+                    const Expanded(
+                      child: DragToMoveArea(child: SizedBox.expand()),
+                    ),
+                  ],
                 ),
-                _NavButton(
-                  icon: LucideIcons.chevronRight,
-                  tooltip: 'Forward (Alt + →)',
-                  enabled: history.canGoForward,
-                  onTap: ref.read(navigationProvider.notifier).goForward,
+              ),
+              SizedBox(width: tabsWidth),
+              Expanded(
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: DragToMoveArea(child: SizedBox.expand()),
+                    ),
+                    Flexible(
+                      flex: 8,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        child: _buildSearchField(),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _NavButton(
+                      icon: LucideIcons.settings,
+                      tooltip: 'Settings',
+                      enabled: true,
+                      size: 34,
+                      onTap: () => SettingsDialog.show(context),
+                    ),
+                    const SizedBox(width: 10),
+                    WindowCaptionButton(
+                      icon: LucideIcons.minus,
+                      onTap: () => windowManager.minimize(),
+                    ),
+                    WindowCaptionButton(
+                      icon: _isMaximized
+                          ? LucideIcons.copy
+                          : LucideIcons.square,
+                      iconSize: 11,
+                      onTap: () async {
+                        if (await windowManager.isMaximized()) {
+                          await windowManager.unmaximize();
+                        } else {
+                          await windowManager.maximize();
+                        }
+                      },
+                    ),
+                    WindowCaptionButton(
+                      icon: LucideIcons.x,
+                      isClose: true,
+                      onTap: () => windowManager.close(),
+                    ),
+                  ],
                 ),
-                const Expanded(child: DragToMoveArea(child: SizedBox.expand())),
-              ],
-            ),
+              ),
+            ],
           ),
           Container(
             padding: const EdgeInsets.all(4),
@@ -118,49 +177,6 @@ class _CustomTitleBarState extends ConsumerState<CustomTitleBar>
               ],
               selected: tabOf(view),
               onSelect: (tab) => nav.navigateTo(tab.view),
-            ),
-          ),
-          Expanded(
-            child: Row(
-              children: [
-                const Expanded(child: DragToMoveArea(child: SizedBox.expand())),
-                Flexible(
-                  flex: 8,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 280),
-                    child: _buildSearchField(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _NavButton(
-                  icon: LucideIcons.settings,
-                  tooltip: 'Settings',
-                  enabled: true,
-                  size: 34,
-                  onTap: () => SettingsDialog.show(context),
-                ),
-                const SizedBox(width: 10),
-                WindowCaptionButton(
-                  icon: LucideIcons.minus,
-                  onTap: () => windowManager.minimize(),
-                ),
-                WindowCaptionButton(
-                  icon: _isMaximized ? LucideIcons.copy : LucideIcons.square,
-                  iconSize: 11,
-                  onTap: () async {
-                    if (await windowManager.isMaximized()) {
-                      await windowManager.unmaximize();
-                    } else {
-                      await windowManager.maximize();
-                    }
-                  },
-                ),
-                WindowCaptionButton(
-                  icon: LucideIcons.x,
-                  isClose: true,
-                  onTap: () => windowManager.close(),
-                ),
-              ],
             ),
           ),
         ],

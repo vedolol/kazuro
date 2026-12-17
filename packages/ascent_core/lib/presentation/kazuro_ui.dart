@@ -11,6 +11,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
+import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
+import 'package:ascent_core/core/theme/kazuro_palette.dart';
 
 // -----------------------------------------------------------------------------
 // Logo
@@ -148,8 +150,8 @@ class KazuroWordmark extends StatelessWidget {
 // -----------------------------------------------------------------------------
 // Aurora
 
-/// Soft blue glows over black, drawn as radial gradients. Static: nothing
-/// animates.
+/// Soft glows in the palette's colours (or the playing song's, if Settings
+/// says so) over the background, drawn as radial gradients.
 class Aurora extends ConsumerWidget {
   /// 0..1: how strong the glows are.
   final double intensity;
@@ -159,11 +161,21 @@ class Aurora extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final appearance = ref.watch(appearanceSettingsProvider);
-    final strength = intensity * (appearance.isFrosted ? 1.0 : 0.7);
-    // Always blue, whatever plays: the app is black with blue light
-    const a = Color(0xFF2563EB);
-    const b = Color(0xFF0EA5E9);
-    const c = Color(0xFF1E3A8A);
+    final strength =
+        intensity * appearance.glow * (appearance.isFrosted ? 1.0 : 0.7);
+    final palette = KazuroPalette.current;
+    var a = palette.main;
+    var b = palette.second;
+    var c = palette.deep;
+    if (appearance.followSong) {
+      // The playing song's cover colours, when Settings asks for them
+      final theme = ref.watch(dynamicThemeProvider);
+      if (theme.isExtracted) {
+        a = _vivid(theme.dominantColor);
+        b = _vivid(theme.vibrantColor);
+        c = Color.lerp(a, b, 0.5)!;
+      }
+    }
     return IgnorePointer(
       child: RepaintBoundary(
         child: CustomPaint(
@@ -172,6 +184,15 @@ class Aurora extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// Bright enough to glow, never neon.
+  static Color _vivid(Color color) {
+    final hsl = HSLColor.fromColor(color);
+    return hsl
+        .withSaturation(hsl.saturation.clamp(0.35, 0.85))
+        .withLightness(hsl.lightness.clamp(0.42, 0.6))
+        .toColor();
   }
 }
 
@@ -499,7 +520,7 @@ ThemeData applyKazuroTheme(ThemeData base) {
       trackHeight: 4,
     ),
     popupMenuTheme: base.popupMenuTheme.copyWith(
-      color: const Color(0xFA121620),
+      color: AppConstants.popoverRaised,
       surfaceTintColor: Colors.transparent,
       shape: menuShape,
       elevation: 12,
@@ -507,21 +528,21 @@ ThemeData applyKazuroTheme(ThemeData base) {
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(
-        backgroundColor: const WidgetStatePropertyAll(Color(0xFA121620)),
+        backgroundColor: WidgetStatePropertyAll(AppConstants.popoverRaised),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         shape: const WidgetStatePropertyAll(menuShape),
       ),
     ),
     tooltipTheme: base.tooltipTheme.copyWith(
       decoration: BoxDecoration(
-        color: const Color(0xF2161A23),
+        color: AppConstants.popoverRaised,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: AppConstants.glassBorder),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     ),
     dialogTheme: base.dialogTheme.copyWith(
-      backgroundColor: const Color(0xF70A0C12),
+      backgroundColor: AppConstants.popover,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.radiusPanel),
@@ -529,7 +550,7 @@ ThemeData applyKazuroTheme(ThemeData base) {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: const Color(0xF7161A23),
+      backgroundColor: AppConstants.popoverRaised,
       behavior: SnackBarBehavior.floating,
       contentTextStyle: const TextStyle(
         color: AppConstants.textPrimary,
@@ -550,27 +571,36 @@ ThemeData applyKazuroTheme(ThemeData base) {
 // -----------------------------------------------------------------------------
 // Explore
 
-/// Moods and genres on the Explore tab: name, blue gradient and icon. Tapping one
-/// searches for its name.
-const exploreGenres = <(String, Color, Color, IconData)>[
-  ('Chill', Color(0xFF0EA5E9), Color(0xFF1D4ED8), LucideIcons.cloudSun),
-  ('Workout', Color(0xFF2563EB), Color(0xFF0B1A3D), LucideIcons.dumbbell),
-  ('Focus', Color(0xFF38BDF8), Color(0xFF1E40AF), LucideIcons.brain),
-  ('Party', Color(0xFF1D4ED8), Color(0xFF0B1A3D), LucideIcons.partyPopper),
-  ('Hip hop', Color(0xFF3B82F6), Color(0xFF1E3A8A), LucideIcons.mic),
-  ('Pop', Color(0xFF0284C7), Color(0xFF0B1A3D), LucideIcons.sparkles),
-  ('Rock', Color(0xFF1E40AF), Color(0xFF020617), LucideIcons.guitar),
-  (
-    'Electronic',
-    Color(0xFF0EA5E9),
-    Color(0xFF1E1B4B),
-    LucideIcons.audioWaveform,
-  ),
-  ('R&B', Color(0xFF22D3EE), Color(0xFF1D4ED8), LucideIcons.heart),
-  ('Jazz', Color(0xFF1E40AF), Color(0xFF020617), LucideIcons.music2),
-  ('Indie', Color(0xFF0369A1), Color(0xFF0B1A3D), LucideIcons.leaf),
-  ('Lo-fi', Color(0xFF60A5FA), Color(0xFF1E3A8A), LucideIcons.moon),
+/// Moods and genres on the Explore tab. Tapping one searches for its name.
+const _genreNames = <(String, IconData)>[
+  ('Chill', LucideIcons.cloudSun),
+  ('Workout', LucideIcons.dumbbell),
+  ('Focus', LucideIcons.brain),
+  ('Party', LucideIcons.partyPopper),
+  ('Hip hop', LucideIcons.mic),
+  ('Pop', LucideIcons.sparkles),
+  ('Rock', LucideIcons.guitar),
+  ('Electronic', LucideIcons.audioWaveform),
+  ('R&B', LucideIcons.heart),
+  ('Jazz', LucideIcons.music2),
+  ('Indie', LucideIcons.leaf),
+  ('Lo-fi', LucideIcons.moon),
 ];
+
+/// Moods and genres on the Explore tab: name, gradient and icon. The
+/// gradients are shades of the palette chosen in Settings.
+List<(String, Color, Color, IconData)> get exploreGenres {
+  final palette = KazuroPalette.current;
+  return [
+    for (final (index, (name, icon)) in _genreNames.indexed)
+      (
+        name,
+        Color.lerp(palette.main, palette.second, (index % 4) / 3)!,
+        index.isEven ? palette.deep : palette.night,
+        icon,
+      ),
+  ];
+}
 
 /// A gradient tile for one of [exploreGenres].
 class GenreTile extends StatefulWidget {

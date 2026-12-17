@@ -156,7 +156,7 @@ class _SettingsDialogState extends ConsumerState<SettingsDialog> {
         height: height,
         clipBehavior: Clip.antiAlias,
         decoration: floatingDecoration(radius: 28)
-            .copyWith(color: const Color(0xF20A0C12)),
+            .copyWith(color: AppConstants.popover),
         child: Stack(
           children: [
             // A glow in the colour of the open section

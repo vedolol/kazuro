@@ -447,13 +447,13 @@ class _ExploreBody extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppConstants.radiusPanel),
               border: Border.all(color: AppConstants.glassBorder),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF0B1A3D),
-                  Color(0xFF1D4ED8),
-                  Color(0xFF0EA5E9),
+                  AppConstants.accentNavy,
+                  AppConstants.accentBlue,
+                  AppConstants.accentSky,
                 ],
               ),
             ),

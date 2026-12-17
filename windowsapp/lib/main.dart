@@ -209,7 +209,7 @@ class _AscentMusicAppState extends ConsumerState<AscentMusicApp> {
           scaffoldBackgroundColor: appearance.isFrosted
               ? Colors.transparent
               : AppConstants.background,
-          colorScheme: const ColorScheme.dark(
+          colorScheme: ColorScheme.dark(
             primary: AppConstants.textPrimary,
             surface: AppConstants.surface,
           ),

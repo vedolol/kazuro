@@ -295,10 +295,14 @@ class _LikedBanner extends StatelessWidget {
                 ? AppConstants.glassHighlight
                 : AppConstants.glassBorder,
           ),
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2563EB), Color(0xFF1E40AF), Color(0xFF0B1A3D)],
+            colors: [
+              AppConstants.accentBlue,
+              AppConstants.accentDeep,
+              AppConstants.accentNavy,
+            ],
           ),
         ),
         child: Stack(

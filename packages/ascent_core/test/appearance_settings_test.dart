@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -42,5 +43,28 @@ void main() {
     expect(settings.surfaceOpacity, 0.35);
     expect(settings.cornerRadius, 0);
     expect(settings.artworkRadius, 20);
+  });
+
+  test('custom colours round-trip and stay opaque', () {
+    const custom = AppearanceSettings(
+      mainColor: Color(0xFF7C3AED),
+      secondColor: Color(0xFFC084FC),
+      backgroundColor: Color(0xFF060409),
+      glow: 0.4,
+      followSong: true,
+    );
+    final restored = AppearanceSettings.fromJson(custom.toJson());
+    expect(restored.mainColor, custom.mainColor);
+    expect(restored.secondColor, custom.secondColor);
+    expect(restored.backgroundColor, custom.backgroundColor);
+    expect(restored.glow, 0.4);
+    expect(restored.followSong, isTrue);
+
+    final seeThrough = AppearanceSettings.fromJson({
+      'backgroundColor': 0x00123456,
+      'glow': 9,
+    });
+    expect(seeThrough.backgroundColor, const Color(0xFF123456));
+    expect(seeThrough.glow, 1.5);
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/theme/kazuro_palette.dart';
 import 'sync_controller.dart';
 
 enum SurfaceMaterial { solid, frosted }
@@ -26,6 +27,18 @@ class AppearanceSettings {
   final NavigationPosition navigationPosition;
   final bool reduceMotion;
 
+  /// The interface's colours: gradients start at [mainColor] and fade
+  /// towards [secondColor] over [backgroundColor].
+  final Color mainColor;
+  final Color secondColor;
+  final Color backgroundColor;
+
+  /// How bright the background glows are (0 turns them off).
+  final double glow;
+
+  /// Tint the glows with the playing song's cover instead of the palette.
+  final bool followSong;
+
   const AppearanceSettings({
     this.material = SurfaceMaterial.solid,
     this.blur = 18,
@@ -36,7 +49,24 @@ class AppearanceSettings {
     this.playerPosition = DockPosition.bottom,
     this.navigationPosition = NavigationPosition.leading,
     this.reduceMotion = false,
+    this.mainColor = const Color(0xFF2563EB),
+    this.secondColor = const Color(0xFF0EA5E9),
+    this.backgroundColor = const Color(0xFF030407),
+    this.glow = 1,
+    this.followSong = false,
   });
+
+  KazuroPalette get palette => KazuroPalette(
+    main: mainColor,
+    second: secondColor,
+    background: backgroundColor,
+  );
+
+  AppearanceSettings withPalette(KazuroPalette palette) => copyWith(
+    mainColor: palette.main,
+    secondColor: palette.second,
+    backgroundColor: palette.background,
+  );
 
   static const defaults = AppearanceSettings();
 
@@ -70,6 +100,11 @@ class AppearanceSettings {
     DockPosition? playerPosition,
     NavigationPosition? navigationPosition,
     bool? reduceMotion,
+    Color? mainColor,
+    Color? secondColor,
+    Color? backgroundColor,
+    double? glow,
+    bool? followSong,
   }) => AppearanceSettings(
     material: material ?? this.material,
     blur: blur ?? this.blur,
@@ -80,6 +115,11 @@ class AppearanceSettings {
     playerPosition: playerPosition ?? this.playerPosition,
     navigationPosition: navigationPosition ?? this.navigationPosition,
     reduceMotion: reduceMotion ?? this.reduceMotion,
+    mainColor: mainColor ?? this.mainColor,
+    secondColor: secondColor ?? this.secondColor,
+    backgroundColor: backgroundColor ?? this.backgroundColor,
+    glow: glow ?? this.glow,
+    followSong: followSong ?? this.followSong,
   );
 
   Map<String, Object> toJson() => {
@@ -92,6 +132,11 @@ class AppearanceSettings {
     'playerPosition': playerPosition.name,
     'navigationPosition': navigationPosition.name,
     'reduceMotion': reduceMotion,
+    'mainColor': mainColor.value,
+    'secondColor': secondColor.value,
+    'backgroundColor': backgroundColor.value,
+    'glow': glow,
+    'followSong': followSong,
   };
 
   factory AppearanceSettings.fromJson(Object? value) {
@@ -104,6 +149,12 @@ class AppearanceSettings {
     double number(String key, double fallback, double min, double max) {
       final raw = value[key];
       return raw is num ? raw.toDouble().clamp(min, max) : fallback;
+    }
+
+    Color color(String key, Color fallback) {
+      final raw = value[key];
+      // Always opaque: a see-through background would show the desktop
+      return raw is int ? Color(raw | 0xFF000000) : fallback;
     }
 
     return AppearanceSettings(
@@ -135,6 +186,13 @@ class AppearanceSettings {
       reduceMotion: value['reduceMotion'] is bool
           ? value['reduceMotion'] as bool
           : defaults.reduceMotion,
+      mainColor: color('mainColor', defaults.mainColor),
+      secondColor: color('secondColor', defaults.secondColor),
+      backgroundColor: color('backgroundColor', defaults.backgroundColor),
+      glow: number('glow', defaults.glow, 0, 1.5),
+      followSong: value['followSong'] is bool
+          ? value['followSong'] as bool
+          : defaults.followSong,
     );
   }
 }
@@ -142,7 +200,14 @@ class AppearanceSettings {
 class AppearanceController extends StateNotifier<AppearanceSettings> {
   AppearanceController(this._ref)
     : super(_preloaded ?? AppearanceSettings.defaults) {
+    KazuroPalette.apply(state.palette);
     _load();
+  }
+
+  @override
+  set state(AppearanceSettings value) {
+    KazuroPalette.apply(value.palette);
+    super.state = value;
   }
 
   static const _pref = 'ascent_appearance_v1';
@@ -162,6 +227,7 @@ class AppearanceController extends StateNotifier<AppearanceSettings> {
   static Future<void> preload() {
     return _preloading ??= _readSaved().then((saved) {
       _preloaded = saved;
+      KazuroPalette.apply(saved.palette);
     });
   }
 

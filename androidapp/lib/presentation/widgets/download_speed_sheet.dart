@@ -60,7 +60,7 @@ class _DownloadSpeedSheetState extends State<_DownloadSpeedSheet> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppConstants.surfaceRaised,
         borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
       ),

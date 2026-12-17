@@ -74,6 +74,11 @@
 - Artist and album pages with discography and song credits
 - Listening stats
 
+**🎨 Make it yours**
+- Colour themes (Midnight, Violet, Rose, Emerald, Sunset and more), or pick your own main, second and background colours
+- Background glow you can turn up, down or off, or let it follow the song's cover
+- Corner rounding, glass panels and spacing
+
 **🔗 Together**
 - **Sync:** link your phone and PC once; liked songs, playlists and settings stay the same on both
 - **Listen along:** start a session and friends hear the same song at the same moment
@@ -85,7 +90,7 @@
 - Downloads for offline listening
 - Discord status ("Listening to…")
 - Voice commands: "play my liked songs", "skip", "volume down"…
-- Keyboard shortcuts and themes
+- Keyboard shortcuts
 
 **🤖 Android extras**
 - Lock screen, notification and headset controls

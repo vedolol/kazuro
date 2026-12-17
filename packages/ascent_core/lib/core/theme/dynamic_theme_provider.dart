@@ -31,7 +31,7 @@ class DynamicThemeState {
     this.isExtracted = false,
   });
 
-  static const fallback = DynamicThemeState(
+  static DynamicThemeState get fallback => DynamicThemeState(
     dominantColor: AppConstants.surface,
     vibrantColor: AppConstants.defaultAccent,
     mutedColor: AppConstants.textSecondary,

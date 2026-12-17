@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/kazuro_palette.dart';
+
 class AppConstants {
   // Brand
   static const String appName = 'Kazuro';
@@ -23,10 +25,10 @@ class AppConstants {
   // Type: Inter, bundled with the shared package
   static const String fontFamily = 'packages/ascent_core/Inter';
 
-  // Palette: black, with blue gradients
-  static const Color background = Color(0xFF030407);
-  static const Color surface = Color(0xFF0B0D12);
-  static const Color surfaceRaised = Color(0xFF13161E);
+  // Palette: chosen in Settings (black with blue gradients by default)
+  static Color get background => KazuroPalette.current.background;
+  static Color get surface => KazuroPalette.current.surface;
+  static Color get surfaceRaised => KazuroPalette.current.surfaceRaised;
   static const Color border = Color(0x1AFFFFFF);
   static const Color hover = Color(0x12FFFFFF);
   static const Color textPrimary = Color(0xFFF4F6FA);
@@ -44,17 +46,22 @@ class AppConstants {
   static const Color glassHighlight = Color(0x33FFFFFF);
 
   /// Floating bars over scrolling content: dark enough to read on anything
-  static const Color glassPanel = Color(0xE60F1219);
+  static Color get glassPanel => surfaceRaised.withOpacity(0.9);
 
-  // The interface's blues: gradients, glows and highlights
-  static const Color accentBlue = Color(0xFF3B82F6);
-  static const Color accentSky = Color(0xFF38BDF8);
-  static const Color accentDeep = Color(0xFF1D4ED8);
-  static const Color accentNavy = Color(0xFF0B1A3D);
-  static const LinearGradient blueGradient = LinearGradient(
+  /// Menus, sheets and dialogs: nearly opaque so text over them reads well.
+  static Color get popover => surface.withOpacity(0.97);
+  static Color get popoverRaised => surfaceRaised.withOpacity(0.97);
+
+  // The interface's own colours (Settings → Appearance): gradients, glows
+  // and highlights
+  static Color get accentBlue => KazuroPalette.current.main;
+  static Color get accentSky => KazuroPalette.current.second;
+  static Color get accentDeep => KazuroPalette.current.deep;
+  static Color get accentNavy => KazuroPalette.current.night;
+  static LinearGradient get blueGradient => LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF2563EB), Color(0xFF1E40AF), accentNavy],
+    colors: [accentBlue, accentDeep, accentNavy],
   );
 
   // Brand: the logo's own colours (match the app icon)
