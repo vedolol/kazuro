@@ -143,13 +143,7 @@ Release APKs are signed with your own key: put `key.properties` and the keystore
 
 ### Contributing
 
-Pull requests are welcome. Before your first commit, turn on the check that stops API keys, tokens and signing keys from being committed:
-
-```powershell
-git config core.hooksPath tool/git-hooks
-```
-
-Every push is also scanned for secrets on GitHub.
+Pull requests are welcome. Never commit API keys, tokens or signing keys (`key.properties`, `*.jks`, `server.local.json` are git-ignored).
 
 ## Disclaimer
 

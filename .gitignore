@@ -27,7 +27,7 @@ link-worker/.dev.vars
 androidapp/ascent-control-check.png
 *.log
 
-# Secrets: never commit (tool/git-hooks/pre-commit also blocks these)
+# Secrets: never commit
 .env
 .env.*
 **/google-services.json

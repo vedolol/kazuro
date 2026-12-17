@@ -31,7 +31,7 @@ class UnifiedMusicRepository implements IMusicRepository {
   static const _keyRecentlyPlayed = 'ascent_recently_played_v2';
   static const _keyHiddenTracks = 'ascent_hidden_tracks_v1';
   static const _keyLocalTracks = 'ascent_local_tracks_v1';
-  static const _keyRecordings = 'ascent_song_recordings_v1'; // gitleaks:allow (a settings name, not a key)
+  static const _keyRecordings = 'ascent_song_recordings_v1';
 
   UnifiedMusicRepository({
     AudiusApiService? audius,
