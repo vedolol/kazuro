@@ -30,7 +30,7 @@ export class PlaylistShare {
 const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const PLAYLIST_ID = /^[A-Za-z0-9_-]{10}$/;
-const LINK_SCHEME = 'ascentmusic';
+const LINK_SCHEME = 'kazuro';
 
 export function decodeSongId(id) {
   if (!id || id.length > 10) return null;

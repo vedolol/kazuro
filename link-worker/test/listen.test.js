@@ -72,7 +72,7 @@ test('invite page shows the join link and the song', () => {
   );
   assert.match(html, /Kuba is listening/);
   assert.match(html, /Song · Artist/);
-  assert.match(html, /href="ascentmusic:\/\/listen\/123456"/);
+  assert.match(html, /href="kazuro:\/\/listen\/123456"/);
   assert.match(html, /3 listening/);
   assert.match(html, /og:title/);
 });
@@ -80,7 +80,7 @@ test('invite page shows the join link and the song', () => {
 test('invite page for an ended room has no join link', () => {
   const html = listenPage({ code: '123456', live: false, state: null }, {}, 'https://x/listen/123456');
   assert.match(html, /has ended/);
-  assert.doesNotMatch(html, /ascentmusic:\/\/listen/);
+  assert.doesNotMatch(html, /kazuro:\/\/listen/);
 });
 
 test('cleanState strips stream links and local paths from tracks', () => {

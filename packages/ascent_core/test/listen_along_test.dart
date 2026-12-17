@@ -14,6 +14,8 @@ ListenGuest _guest(String id, String name, String platform) => ListenGuest(
 void main() {
   group('listen links', () {
     test('app links carry a six digit code', () {
+      expect(parseListenLink('kazuro://listen/123456'), '123456');
+      // Links shared before the rename still work
       expect(parseListenLink('ascentmusic://listen/123456'), '123456');
       expect(parseListenLink('AScentMusic://listen/000001'), '000001');
     });
@@ -32,11 +34,11 @@ void main() {
     });
 
     test('wrong codes, hosts and other links are ignored', () {
-      expect(parseListenLink('ascentmusic://listen/12345'), isNull);
-      expect(parseListenLink('ascentmusic://listen/1234567'), isNull);
-      expect(parseListenLink('ascentmusic://listen/12a456'), isNull);
-      expect(parseListenLink('ascentmusic://listen/'), isNull);
-      expect(parseListenLink('ascentmusic://play/123456'), isNull);
+      expect(parseListenLink('kazuro://listen/12345'), isNull);
+      expect(parseListenLink('kazuro://listen/1234567'), isNull);
+      expect(parseListenLink('kazuro://listen/12a456'), isNull);
+      expect(parseListenLink('kazuro://listen/'), isNull);
+      expect(parseListenLink('kazuro://play/123456'), isNull);
       expect(parseListenLink('https://example.com/listen/123456'), isNull);
       expect(
         parseListenLink('https://${AppConstants.shareDomain}/p/abc123'),

@@ -18,7 +18,7 @@ test('song page has the song, preview tags and an app link', async () => {
   const html = await res.text();
   assert.match(html, /<meta property="og:title" content="[^"]+">/);
   assert.match(html, /<meta property="og:image" content="https:\/\/[^"]+">/);
-  assert.match(html, /href="ascentmusic:\/\/play\/D9hU"/);
+  assert.match(html, /href="kazuro:\/\/play\/D9hU"/);
   assert.doesNotMatch(html, /Get the app/);
   assert.doesNotMatch(html, /deezer\.com|music\.youtube\.com/, 'no links out to other services');
 });
@@ -28,7 +28,7 @@ test('YouTube-only songs work too', async () => {
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /Rick Astley/);
-  assert.match(html, /ascentmusic:\/\/play\/y\/dQw4w9WgXcQ/);
+  assert.match(html, /kazuro:\/\/play\/y\/dQw4w9WgXcQ/);
 });
 
 test('bad links get a 404 page, not an error', async () => {

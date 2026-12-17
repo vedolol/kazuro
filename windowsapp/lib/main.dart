@@ -41,7 +41,7 @@ Future<void> main(List<String> args) async {
   await AppearanceController.preload();
 
   // Opened from a song or listen along link?
-  // (ascentmusic://play/..., ascentmusic://listen/...)
+  // (kazuro://play/..., kazuro://listen/...)
   final launchLink = args
       .where(
         (a) =>

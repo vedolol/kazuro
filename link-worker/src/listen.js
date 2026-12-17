@@ -847,7 +847,7 @@ function listenPage(room, env, url) {
   const art = room?.state?.artUrl || track?.artUrl || '';
   const live = room?.live === true;
   const code = room?.code || '';
-  const appLink = `${'ascentmusic'}://listen/${code}`;
+  const appLink = `kazuro://listen/${code}`;
   const heading = live ? `${host} is listening` : 'This listen along has ended';
   const description = live
     ? `${title ? `${title}${artist ? ` · ${artist}` : ''}` : 'Join the session'} · Listen along on Kazuro`

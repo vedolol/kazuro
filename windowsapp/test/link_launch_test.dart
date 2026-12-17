@@ -14,20 +14,20 @@ void main() {
 
     expect(
       await LinkLaunch.handOffToRunningInstance(
-        'ascentmusic://play/D9hU',
+        'kazuro://play/D9hU',
         port: port,
       ),
       isTrue,
     );
     expect(await LinkLaunch.handOffToRunningInstance(null, port: port), isTrue);
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    expect(received, ['ascentmusic://play/D9hU', null]);
+    expect(received, ['kazuro://play/D9hU', null]);
   });
 
   test('nothing running means this copy starts normally', () async {
     expect(
       await LinkLaunch.handOffToRunningInstance(
-        'ascentmusic://play/D9hU',
+        'kazuro://play/D9hU',
         port: port,
       ),
       isFalse,

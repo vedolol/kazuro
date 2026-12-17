@@ -8,7 +8,7 @@ import 'audio_player_controller.dart';
 import 'library_controller.dart';
 import 'listen_along_controller.dart';
 
-/// Plays the song a link points at (`ascentmusic://play/...` or a link on
+/// Plays the song a link points at (`kazuro://play/...` or a link on
 /// the share domain).
 class SongLinkHandler {
   final Ref _ref;

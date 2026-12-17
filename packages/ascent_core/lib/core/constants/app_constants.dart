@@ -93,7 +93,14 @@ class AppConstants {
   // Song links. shareDomain serves the song pages (see link-worker/);
   // linkScheme is how those pages open the app.
   static const String shareDomain = 'music.kazuro.lol';
-  static const String linkScheme = 'ascentmusic';
+  static const String linkScheme = 'kazuro';
+
+  /// Link schemes from before the rename: links already shared with them
+  /// still open the app.
+  static const List<String> oldLinkSchemes = ['ascentmusic'];
+
+  static bool isAppLinkScheme(String scheme) =>
+      scheme == linkScheme || oldLinkSchemes.contains(scheme);
 
   // The server (link-worker/) for sync between devices, listen along, shared
   // playlists and update checks. Release builds can point elsewhere with

@@ -8,7 +8,7 @@ import 'package:ascent_core/core/constants/app_constants.dart';
 
 /// Opening the app from song links on Windows.
 ///
-/// - Registers the `ascentmusic://` link type for the current user, so the
+/// - Registers the `kazuro://` link type (and the old `ascentmusic://`) for the current user, so the
 ///   song pages on the share domain can open the app.
 /// - Keeps a single copy running: a second launch (e.g. from a link) hands
 ///   its link to the running window over a loopback-only socket and quits.
@@ -84,11 +84,21 @@ class LinkLaunch {
     });
   }
 
-  /// Points `ascentmusic://` links at this exe (per user, no admin needed).
+  /// Points `kazuro://` links, and the old `ascentmusic://` ones, at this
+  /// exe (per user, no admin needed).
   static Future<void> registerLinkScheme() async {
     if (!Platform.isWindows) return;
+    for (final scheme in [
+      AppConstants.linkScheme,
+      ...AppConstants.oldLinkSchemes,
+    ]) {
+      await _register(scheme);
+    }
+  }
+
+  static Future<void> _register(String scheme) async {
     final exe = Platform.resolvedExecutable;
-    final key = r'HKCU\Software\Classes\' + AppConstants.linkScheme;
+    final key = r'HKCU\Software\Classes\' + scheme;
     final entries = [
       ['add', key, '/ve', '/d', 'URL:${AppConstants.appName}', '/f'],
       ['add', key, '/v', 'URL Protocol', '/d', '', '/f'],

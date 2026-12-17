@@ -105,7 +105,7 @@ Future<void> main() async {
   _listenForSongLinks(container);
 }
 
-/// Plays songs from https://music.kazuro.lol/... and ascentmusic://play/...
+/// Plays songs from https://music.kazuro.lol/... and kazuro://play/...
 /// links, both the one that opened the app and ones arriving while it runs.
 void _listenForSongLinks(ProviderContainer container) {
   final appLinks = AppLinks();

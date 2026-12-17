@@ -46,24 +46,28 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="music.kazuro.lol" />
             </intent-filter>
-            <!-- ascentmusic://play/<song>, used by the song pages -->
+            <!-- kazuro://play/<song>, used by the song pages (ascentmusic:// is the
+                 old name, still in links people shared) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kazuro" android:host="play" />
                 <data android:scheme="ascentmusic" android:host="play" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kazuro" android:host="playlist" />
                 <data android:scheme="ascentmusic" android:host="playlist" />
             </intent-filter>
-            <!-- ascentmusic://listen/<code>, used by the listen along page -->
+            <!-- kazuro://listen/<code>, used by the listen along page -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kazuro" android:host="listen" />
                 <data android:scheme="ascentmusic" android:host="listen" />
             </intent-filter>
         </activity>

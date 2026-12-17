@@ -23,15 +23,15 @@ void main() {
     expect(web, isA<DeezerSongRef>());
     expect((web as DeezerSongRef).deezerId, 3135556);
 
-    final app = parseSongLink('ascentmusic://play/D9hU/');
+    final app = parseSongLink('kazuro://play/D9hU/');
     expect((app as DeezerSongRef).deezerId, 3135556);
 
-    final yt = parseSongLink('ascentmusic://play/y/dQw4w9WgXcQ');
+    final yt = parseSongLink('kazuro://play/y/dQw4w9WgXcQ');
     expect((yt as YoutubeSongRef).videoId, 'dQw4w9WgXcQ');
 
     expect(parseSongLink('https://evil.example.org/D9hU'), isNull);
-    expect(parseSongLink('ascentmusic://play/y/too_short'), isNull);
-    expect(parseSongLink('ascentmusic://other/D9hU'), isNull);
+    expect(parseSongLink('kazuro://play/y/too_short'), isNull);
+    expect(parseSongLink('kazuro://other/D9hU'), isNull);
   });
 
   test('share links prefer the Deezer song, then YouTube, else none', () {

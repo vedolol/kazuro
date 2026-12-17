@@ -6,7 +6,7 @@ import '../../domain/models/playlist.dart';
 import '../constants/app_constants.dart';
 
 /// Song links: `https://<shareDomain>/<id>` on the web, and
-/// `ascentmusic://play/<id>`, which the web page uses to open the app.
+/// `kazuro://play/<id>`, which the web page uses to open the app.
 ///
 /// `<id>` is the Deezer track number in base 62 (short, permanent, and the
 /// app turns it into the exact recording), or `y/<videoId>` for songs that
@@ -70,11 +70,11 @@ SongRef? _parsePath(List<String> segments) {
   return null;
 }
 
-/// Parses `ascentmusic://play/<id>` and `https://<shareDomain>/<id>` links.
+/// Parses `kazuro://play/<id>` and `https://<shareDomain>/<id>` links.
 SongRef? parseSongLink(String link) {
   final uri = Uri.tryParse(link.trim());
   if (uri == null) return null;
-  if (uri.scheme == AppConstants.linkScheme && uri.host == 'play')
+  if (AppConstants.isAppLinkScheme(uri.scheme) && uri.host == 'play')
     return _parsePath(uri.pathSegments);
   if ((uri.scheme == 'https' || uri.scheme == 'http') &&
       uri.host == AppConstants.shareDomain) {
@@ -101,12 +101,12 @@ String? shareLinkFor(MusicTrack track) {
 }
 
 /// The shared-playlist id in `https://<shareDomain>/p/<id>` or
-/// `ascentmusic://playlist/<id>`.
+/// `kazuro://playlist/<id>`.
 String? parsePlaylistLink(String link) {
   final uri = Uri.tryParse(link.trim());
   if (uri == null) return null;
   final parts = uri.pathSegments.where((s) => s.isNotEmpty).toList();
-  if (uri.scheme == AppConstants.linkScheme &&
+  if (AppConstants.isAppLinkScheme(uri.scheme) &&
       uri.host == 'playlist' &&
       parts.length == 1) {
     return _playlistIdPattern.hasMatch(parts.single) ? parts.single : null;
@@ -121,11 +121,11 @@ String? parsePlaylistLink(String link) {
 }
 
 /// The room code in `https://<shareDomain>/listen/<code>` or
-/// `ascentmusic://listen/<code>`.
+/// `kazuro://listen/<code>`.
 String? parseListenLink(String link) {
   final uri = Uri.tryParse(link.trim());
   if (uri == null) return null;
-  if (uri.scheme == AppConstants.linkScheme && uri.host == 'listen') {
+  if (AppConstants.isAppLinkScheme(uri.scheme) && uri.host == 'listen') {
     final parts = uri.pathSegments.where((s) => s.isNotEmpty).toList();
     return parts.length == 1 && _listenCodePattern.hasMatch(parts.single)
         ? parts.single
