@@ -10,7 +10,9 @@
 // vedolol/kazuro by its GitHub id, so renaming the account or the repo
 // doesn't break updates.
 const REPO_IDS = ['1500853328'];
-const ASSETS = { windows: 'ascent.music-setup.exe', android: 'ascent.music.apk' };
+const ASSETS = { windows: 'kazuro-setup.exe', android: 'kazuro.apk' };
+// What the files were called before the rename to Kazuro (older releases)
+const OLD_ASSETS = { windows: 'ascent.music-setup.exe', android: 'ascent.music.apk' };
 
 let cached = null; // {at, etag, repo, release}
 let lastError = null; // why the last lookup failed, shown in /update/latest
@@ -69,15 +71,18 @@ export async function handleUpdates(request, env, url) {
     if (!release) return Response.json({ error: 'unavailable', reason: lastError }, { status: 503 });
     const tag = release.tag_name;
     const has = (name) => (release.assets || []).some((a) => a.name === name);
-    const link = (name) => (has(name) ? `${url.origin}/update/download/${encodeURIComponent(tag)}/${name}` : null);
+    const link = (platform) => {
+      const name = [ASSETS[platform], OLD_ASSETS[platform]].find(has);
+      return name ? `${url.origin}/update/download/${encodeURIComponent(tag)}/${name}` : null;
+    };
     return Response.json(
       {
         tag,
         version: versionOf(tag),
         notes: release.body || '',
         publishedAt: release.published_at,
-        windows: link(ASSETS.windows),
-        android: link(ASSETS.android),
+        windows: link('windows'),
+        android: link('android'),
       },
       { headers: { 'cache-control': 'no-store' } },
     );
@@ -87,7 +92,7 @@ export async function handleUpdates(request, env, url) {
   if (!match) return new Response('Not found', { status: 404 });
   const tag = decodeURIComponent(match[1]);
   const name = match[2];
-  if (!Object.values(ASSETS).includes(name) || !/^v[\w.-]+$/.test(tag)) {
+  if (![...Object.values(ASSETS), ...Object.values(OLD_ASSETS)].includes(name) || !/^v[\w.-]+$/.test(tag)) {
     return new Response('Not found', { status: 404 });
   }
   let repo = null;

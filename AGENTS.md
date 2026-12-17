@@ -17,23 +17,22 @@ After each change to either app, build both apps and put the newest executables 
 # Windows: one installer exe (Inno Setup, installed per-user via winget JRSoftware.InnoSetup)
 cd windowsapp
 flutter build windows --release --no-tree-shake-icons --dart-define=APP_VERSION=YYYY.MM.DD-N --dart-define-from-file=../server.local.json
-# Package build/windows/x64/runner/Release as dist/ascent.music/:
-#   rename ascent_music.exe -> ascent.music.exe,
+# Package build/windows/x64/runner/Release (kazuro.exe) as dist/kazuro/:
 #   drop yt-dlp/yt-dlp.exe.updated and flutter_acrylic_plugin.dll
-& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /Q /DAppVersion=YYYY.MM.DD installer/ascent_music.iss
-# -> dist/ascent.music-setup.exe (from Git Bash, set MSYS_NO_PATHCONV=1 so /Q isn't mangled)
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /Q /DAppVersion=YYYY.MM.DD installer/kazuro.iss
+# -> dist/kazuro-setup.exe (from Git Bash, set MSYS_NO_PATHCONV=1 so /Q isn't mangled)
 
 # Android
 cd androidapp
 flutter build apk --release --no-tree-shake-icons --dart-define=APP_VERSION=YYYY.MM.DD-N --dart-define-from-file=../server.local.json
-# build/app/outputs/flutter-apk/app-release.apk -> ascent.music.apk
+# build/app/outputs/flutter-apk/app-release.apk -> kazuro.apk
 
-gh release create vYYYY.MM.DD-N ascent.music-setup.exe ascent.music.apk --repo vedolol/kazuro --target main --latest --title "..." --notes "what changed"
+gh release create vYYYY.MM.DD-N kazuro-setup.exe kazuro.apk --repo vedolol/kazuro --target main --latest --title "..." --notes "what changed"
 ```
 
 Rules:
 
-- Ship Windows as the single `ascent.music-setup.exe` (not a zip of the folder). Keep the installer's AppId unchanged so new versions upgrade in place.
+- Ship Windows as the single `kazuro-setup.exe` (not a zip of the folder). Keep the installer's AppId unchanged so new versions upgrade in place.
 - Pass `--dart-define=APP_VERSION=` with the release's version (the tag without `v`) to both builds. The apps compare it with the newest release to offer updates; builds without it never update themselves.
 - Always pass `--dart-define-from-file=../server.local.json` while it exists. It holds the server address (`KAZURO_SERVER`) the installed apps reach for sync, listen along and **updates**; without it a build uses `https://sync.kazuro.lol`, which only works once that host isn't behind Cloudflare's bot challenge. A build pointing at an unreachable server can never update itself again. Never commit that file or put a `*.workers.dev` address in the code (it contains the Cloudflare account name).
 - Always use `--no-tree-shake-icons`. Icon tree-shaking drops lucide icons the app uses, and they show up blank.

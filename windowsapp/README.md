@@ -9,4 +9,4 @@ powershell -File tool/fetch_yt_dlp.ps1   # bundles yt-dlp into windows/bundle (n
 flutter build windows --release --no-tree-shake-icons
 ```
 
-The app ends up in `build/windows/x64/runner/Release/`. `installer/ascent_music.iss` (Inno Setup) packs it into a one-file installer; see `../AGENTS.md`.
+The app ends up in `build/windows/x64/runner/Release/`. `installer/kazuro.iss` (Inno Setup) packs it into a one-file installer; see `../AGENTS.md`.

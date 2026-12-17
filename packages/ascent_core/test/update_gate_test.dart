@@ -15,7 +15,7 @@ void main() {
   const update = AppUpdate(
     version: '2026.10.24-3',
     notes: '**Phone**\n- Songs start sooner\n- Downloads finish',
-    url: 'https://example.com/ascent.music.apk',
+    url: 'https://example.com/kazuro.apk',
   );
 
   Future<int Function()> pumpApp(

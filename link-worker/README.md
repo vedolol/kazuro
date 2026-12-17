@@ -1,6 +1,6 @@
-# ascent.music song links
+# Kazuro song links
 
-A Cloudflare Worker that serves `https://music.kazuro.lol/<song id>` pages. Each page shows the song with an **Open in ascent.music** button, and links unfurl with the cover and title in Discord, WhatsApp, iMessage and similar apps.
+A Cloudflare Worker that serves `https://music.kazuro.lol/<song id>` pages. Each page shows the song with an **Open in Kazuro** button, and links unfurl with the cover and title in Discord, WhatsApp, iMessage and similar apps.
 
 | Path | What it serves |
 | --- | --- |

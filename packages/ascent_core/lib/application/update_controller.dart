@@ -169,7 +169,7 @@ class UpdateController extends StateNotifier<UpdateState> {
         dir.createSync(recursive: true);
         file = p.join(
           dir.path,
-          Platform.isAndroid ? 'ascent.music.apk' : 'ascent.music-setup.exe',
+          Platform.isAndroid ? 'kazuro.apk' : 'kazuro-setup.exe',
         );
         await _dio.download(
           update.url,
@@ -203,7 +203,7 @@ class UpdateController extends StateNotifier<UpdateState> {
       } else {
         await beforeInstall?.call();
         // Silent upgrade in place; the installer closes this copy and starts
-        // the new one (installer/ascent_music.iss)
+        // the new one (installer/kazuro.iss)
         await Process.start(file, [
           '/SILENT',
           '/SP-',

@@ -131,8 +131,8 @@ Everything else (search, playback, lyrics) goes straight from your device to the
 
 Get the newest version from the **[releases page](https://github.com/vedolol/kazuro/releases/latest)**:
 
-- **Windows 10/11:** `ascent.music-setup.exe`. Installs for your user only, no admin rights needed
-- **Android 7+:** `ascent.music.apk`
+- **Windows 10/11:** `kazuro-setup.exe`. Installs for your user only, no admin rights needed
+- **Android 7+:** `kazuro.apk`
 
 The app updates itself when a new version is out.
 

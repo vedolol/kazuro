@@ -48,7 +48,7 @@ test('Android verification file is valid JSON', async () => {
 
 test('update links only serve the app files', async () => {
   assert.equal((await get('/update/download/v2026.10.23-1/other.exe')).status, 404);
-  assert.equal((await get('/update/download/bad tag/ascent.music.apk')).status, 404);
+  assert.equal((await get('/update/download/bad tag/kazuro.apk')).status, 404);
   assert.equal((await get('/update/nothing')).status, 404);
 });
 
