@@ -11,6 +11,7 @@ import 'package:ascent_core/core/constants/app_constants.dart';
 import '../core/platform/discord_ipc.dart';
 
 import 'package:ascent_core/application/audio_player_controller.dart';
+import 'package:ascent_core/application/lyrics_controller.dart';
 import 'package:ascent_core/application/sync_controller.dart';
 import 'package:ascent_core/application/artist_credits.dart';
 
@@ -65,6 +66,7 @@ class DiscordPresenceState {
 class _Activity {
   final String title;
   final String artist;
+  final String? lyric;
   final String? artUrl;
   final String? album;
   final int startMs;
@@ -73,6 +75,7 @@ class _Activity {
   const _Activity({
     required this.title,
     required this.artist,
+    this.lyric,
     required this.artUrl,
     required this.album,
     required this.startMs,
@@ -81,7 +84,7 @@ class _Activity {
 
   /// Changes only when what Discord displays would change (a few seconds of
   /// drift in the start time isn't worth an update).
-  String get signature => '$title|$artist|$artUrl|${startMs ~/ 3000}';
+  String get signature => '$title|$artist|$lyric|$artUrl|${startMs ~/ 3000}';
 
   Map<String, Object?> toJson(String? image) {
     // Discord needs 2-128 characters
@@ -92,17 +95,26 @@ class _Activity {
         image != null && image.startsWith('https://') && image.length <= 256
         ? image
         : null;
+    final stateText = (lyric != null && lyric!.trim().isNotEmpty)
+        ? lyric!.trim()
+        : (artist.isEmpty ? 'Unknown artist' : artist);
     return {
       // "Listening to …", named after the song rather than the app
       'type': 2,
       'status_display_type': 2,
       'details': fit(title),
-      'state': fit(artist.isEmpty ? 'Unknown artist' : artist),
+      'state': fit(stateText),
       'assets': {
         'large_image': ?cover,
         'large_text': fit(album?.isNotEmpty == true ? album! : title),
       },
       'timestamps': {'start': startMs, 'end': ?endMs},
+      'buttons': [
+        {
+          'label': 'Open source on GitHub',
+          'url': 'https://github.com/vedolol/kazuro',
+        },
+      ],
     };
   }
 }
@@ -159,6 +171,7 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     if (!_configured) return;
 
     _ref.listen<AudioPlayerState>(audioPlayerProvider, (_, _) => _update());
+    _ref.listen<LyricsState>(lyricsControllerProvider, (_, _) => _update());
     _ref.listen<SyncState>(syncControllerProvider, (_, _) => _update());
     _ref.listen(artistCreditsProvider, (_, _) => _update());
     // Ends a linked phone's song if it goes quiet, picks up a Discord opened
@@ -219,17 +232,34 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     final player = _ref.read(audioPlayerProvider);
     final track = player.currentTrack;
     if (track != null && player.isPlaying) {
-      final start = now - player.position.inMilliseconds;
+      final speed = player.speed > 0 ? player.speed : 1.0;
+      final start = now - (player.position.inMilliseconds / speed).round();
+      final end = player.duration > Duration.zero
+          ? start + (player.duration.inMilliseconds / speed).round()
+          : null;
       _ref.read(artistCreditsProvider.notifier).request(track);
+
+      String? activeLyric;
+      final lyrics = _ref.read(lyricsControllerProvider);
+      if (lyrics.activeTrackId == track.id &&
+          lyrics.hasLyrics &&
+          !lyrics.isInstrumental &&
+          lyrics.document.isSynced) {
+        final index = lyrics.getActiveLineIndex(player.position);
+        if (index >= 0 && index < lyrics.document.lines.length) {
+          final text = lyrics.document.lines[index].rawText.trim();
+          if (text.isNotEmpty) activeLyric = text;
+        }
+      }
+
       return _Activity(
         title: track.title,
         artist: artistNamesOf(track, _ref.read(artistCreditsProvider)),
+        lyric: activeLyric,
         artUrl: track.artUrl,
         album: track.album,
         startMs: start,
-        endMs: player.duration > Duration.zero
-            ? start + player.duration.inMilliseconds
-            : null,
+        endMs: end,
       );
     }
 
