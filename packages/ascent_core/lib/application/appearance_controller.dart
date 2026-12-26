@@ -39,6 +39,10 @@ class AppearanceSettings {
   /// Tint the glows with the playing song's cover instead of the palette.
   final bool followSong;
 
+  /// Use the classic ascent.music desktop layout (left sidebar, right pane,
+  /// flat bottom player bar, no top tabs).
+  final bool legacyUi;
+
   const AppearanceSettings({
     this.material = SurfaceMaterial.solid,
     this.blur = 18,
@@ -54,6 +58,7 @@ class AppearanceSettings {
     this.backgroundColor = const Color(0xFF030407),
     this.glow = 1,
     this.followSong = false,
+    this.legacyUi = false,
   });
 
   KazuroPalette get palette => KazuroPalette(
@@ -105,6 +110,7 @@ class AppearanceSettings {
     Color? backgroundColor,
     double? glow,
     bool? followSong,
+    bool? legacyUi,
   }) => AppearanceSettings(
     material: material ?? this.material,
     blur: blur ?? this.blur,
@@ -120,6 +126,7 @@ class AppearanceSettings {
     backgroundColor: backgroundColor ?? this.backgroundColor,
     glow: glow ?? this.glow,
     followSong: followSong ?? this.followSong,
+    legacyUi: legacyUi ?? this.legacyUi,
   );
 
   Map<String, Object> toJson() => {
@@ -137,6 +144,7 @@ class AppearanceSettings {
     'backgroundColor': backgroundColor.value,
     'glow': glow,
     'followSong': followSong,
+    'legacyUi': legacyUi,
   };
 
   factory AppearanceSettings.fromJson(Object? value) {
@@ -193,6 +201,9 @@ class AppearanceSettings {
       followSong: value['followSong'] is bool
           ? value['followSong'] as bool
           : defaults.followSong,
+      legacyUi: value['legacyUi'] is bool
+          ? value['legacyUi'] as bool
+          : defaults.legacyUi,
     );
   }
 }

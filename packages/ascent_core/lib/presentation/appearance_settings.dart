@@ -22,6 +22,48 @@ class AppearanceSettingsPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!mobile) ...[
+          _Choice<bool>(
+            title: 'Interface layout',
+            description: value.legacyUi
+                ? 'Classic ascent.music layout with left sidebar, rounded stage, and docked right pane.'
+                : 'Modern Kazuro layout with centred top tabs and floating player bar.',
+            value: value.legacyUi,
+            options: const {
+              false: 'Kazuro',
+              true: 'Legacy',
+            },
+            onChanged: (next) =>
+                controller.update(value.copyWith(legacyUi: next)),
+          ),
+          if (value.legacyUi) ...[
+            gap(),
+            _Choice<NavigationPosition>(
+              title: 'Sidebar side',
+              description: 'Choose which side the legacy navigation sidebar sits on.',
+              value: value.navigationPosition,
+              options: const {
+                NavigationPosition.leading: 'Left',
+                NavigationPosition.trailing: 'Right',
+              },
+              onChanged: (next) =>
+                  controller.update(value.copyWith(navigationPosition: next)),
+            ),
+            gap(),
+            _Choice<DockPosition>(
+              title: 'Player bar position',
+              description: 'Dock the legacy player bar at the bottom or top.',
+              value: value.playerPosition,
+              options: const {
+                DockPosition.bottom: 'Bottom',
+                DockPosition.top: 'Top',
+              },
+              onChanged: (next) =>
+                  controller.update(value.copyWith(playerPosition: next)),
+            ),
+          ],
+          gap(),
+        ],
         _ColourSettings(value: value, controller: controller),
         gap(),
         _SliderSetting(

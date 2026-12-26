@@ -14,6 +14,7 @@ import 'package:ascent_core/application/audio_player_controller.dart';
 import 'package:ascent_core/application/lyrics_controller.dart';
 import 'package:ascent_core/application/sync_controller.dart';
 import 'package:ascent_core/application/artist_credits.dart';
+import 'package:ascent_core/domain/models/lyric_models.dart';
 
 enum DiscordStatus { notSetUp, off, waitingForDiscord, active }
 
@@ -82,9 +83,27 @@ class _Activity {
     required this.endMs,
   });
 
-  /// Changes only when what Discord displays would change (a few seconds of
-  /// drift in the start time isn't worth an update).
-  String get signature => '$title|$artist|$lyric|$artUrl|${startMs ~/ 3000}';
+  /// Whether [other] represents the same core track/state (ignoring lyrics).
+  bool sameTrack(
+    _Activity? other,
+  ) => other != null &&
+      title == other.title &&
+      artist == other.artist &&
+      artUrl == other.artUrl &&
+      album == other.album;
+
+  /// Whether Discord would visibly change between `this` and [other].
+  /// Compares timestamps with a 3-second tolerance so tiny position jitter
+  /// doesn't burn rate-limit slots across an integer division boundary.
+  bool visiblyEqual(_Activity? other) {
+    if (other == null) return false;
+    if (!sameTrack(other)) return false;
+    if (lyric != other.lyric) return false;
+    if ((startMs - other.startMs).abs() > 3000) return false;
+    if ((endMs == null) != (other.endMs == null)) return false;
+    if (endMs != null && (endMs! - other.endMs!).abs() > 3000) return false;
+    return true;
+  }
 
   Map<String, Object?> toJson(String? image) {
     // Discord needs 2-128 characters
@@ -124,7 +143,8 @@ final _ytThumbnail = RegExp(
 );
 
 /// Shows what's playing as a "Listening to `song`" status on Discord: this
-/// PC's song, or, when the PC is idle, what a linked phone is playing.
+/// PC's song (with live synced lyrics and speed-aware timestamps), or, when
+/// the PC is idle, what a linked phone is playing.
 ///
 /// Several Discords can run at once (e.g. Discord and Discord Canary on
 /// different accounts); the status goes to the accounts picked in settings.
@@ -133,6 +153,14 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
   static const _prefEnabled = 'ascent_discord_enabled';
   static const _prefHiddenAccounts = 'ascent_discord_hidden_accounts';
 
+  // Discord's SET_ACTIVITY limit is ~5 updates per 20 seconds.
+  static const _rateWindow = Duration(seconds: 20);
+  static const _maxPerWindow = 5;
+  // Reserve 1 slot for track/seek/pause updates during rapid lyric lines.
+  static const _maxLyricPerWindow = 4;
+  // Slight lead so the line lands right on beat after IPC + Discord render.
+  static const _ipcLead = Duration(milliseconds: 220);
+
   /// One connection per running Discord: pipe number -> handle, account.
   final Map<int, ({int handle, String? username, String? displayName})>
   _connections = {};
@@ -140,14 +168,15 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
   /// Accounts the user unticked (stored by name, so new ones default to on).
   Set<String> _hiddenAccounts = {};
   final Map<String, String> _coverCache = {};
+  final List<DateTime> _sentAt = [];
 
   DateTime _lastScan = DateTime.fromMillisecondsSinceEpoch(0);
-  String? _shownSignature;
-  _Activity? _wanted;
+  _Activity? _shown;
   Timer? _flushTimer;
+  Timer? _lyricTimer;
   Timer? _retryTimer;
   Timer? _refreshTimer;
-  DateTime _lastSent = DateTime.fromMillisecondsSinceEpoch(0);
+  DateTime _lastLyricSent = DateTime.fromMillisecondsSinceEpoch(0);
   bool _busy = false;
   SharedPreferences? _prefs;
 
@@ -170,24 +199,23 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     state = state.copyWith(status: _idleStatus);
     if (!_configured) return;
 
-    _ref.listen<AudioPlayerState>(audioPlayerProvider, (_, _) => _update());
-    _ref.listen<LyricsState>(lyricsControllerProvider, (_, _) => _update());
-    _ref.listen<SyncState>(syncControllerProvider, (_, _) => _update());
-    _ref.listen(artistCreditsProvider, (_, _) => _update());
+    _ref.listen<AudioPlayerState>(audioPlayerProvider, (_, _) => _onChange());
+    _ref.listen<LyricsState>(lyricsControllerProvider, (_, _) => _onChange());
+    _ref.listen<SyncState>(syncControllerProvider, (_, _) => _onChange());
+    _ref.listen(artistCreditsProvider, (_, _) => _onChange());
     // Ends a linked phone's song if it goes quiet, picks up a Discord opened
     // later, and re-sends to all
     _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
-      _wanted = _currentActivity();
       _flush(force: true);
     });
-    _update();
+    _onChange();
   }
 
   Future<void> setEnabled(bool enabled) async {
     await _prefs?.setBool(_prefEnabled, enabled);
     state = state.copyWith(enabled: enabled);
     state = state.copyWith(status: _idleStatus, clearDetail: true);
-    _wanted = _currentActivity();
+    _lyricTimer?.cancel();
     await _flush(force: true);
   }
 
@@ -200,7 +228,6 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     }
     await _prefs?.setStringList(_prefHiddenAccounts, _hiddenAccounts.toList());
     _publishAccounts();
-    _wanted = _currentActivity();
     await _flush(force: true);
   }
 
@@ -208,7 +235,6 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
   Future<void> refreshAccounts() async {
     if (!_configured) return;
     _lastScan = DateTime.fromMillisecondsSinceEpoch(0);
-    _wanted = _currentActivity();
     await _flush(force: true);
   }
 
@@ -225,6 +251,56 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     );
   }
 
+  Duration _livePosition() => _ref.read(audioPlayerProvider.notifier).livePosition;
+
+  String? _activeLyricFor(LyricsDocument doc, Duration position) {
+    if (doc.lines.isEmpty || doc.isInstrumental || !doc.isSynced) return null;
+    // Don't spoil the first lyric during the intro before vocals start.
+    if (position < doc.lines.first.startTime) return null;
+    for (final line in doc.lines) {
+      if (position >= line.startTime && position < line.endTime) {
+        final text = line.rawText.trim();
+        return text.isEmpty ? null : text;
+      }
+    }
+    if (position >= doc.lines.last.startTime) {
+      final text = doc.lines.last.rawText.trim();
+      return text.isEmpty ? null : text;
+    }
+    return null;
+  }
+
+  /// Schedules a timer for the exact moment the next lyric line begins,
+  /// scaled by playback speed, so lyrics switch on beat without waiting for
+  /// a coarse position event from mpv.
+  void _scheduleNextLyric() {
+    _lyricTimer?.cancel();
+    if (!state.enabled) return;
+    final player = _ref.read(audioPlayerProvider);
+    final track = player.currentTrack;
+    if (track == null || !player.isPlaying) return;
+    final lyrics = _ref.read(lyricsControllerProvider);
+    if (lyrics.activeTrackId != track.id ||
+        !lyrics.hasLyrics ||
+        lyrics.isInstrumental ||
+        !lyrics.document.isSynced) {
+      return;
+    }
+    final speed = player.speed > 0 ? player.speed : 1.0;
+    final nowPos = _livePosition();
+    // Look for the next line whose startTime is ahead of (nowPos + lead).
+    final threshold = nowPos + _ipcLead * speed;
+    for (final line in lyrics.document.lines) {
+      if (line.startTime > threshold) {
+        final mediaDelta = line.startTime - threshold;
+        final wallMs = (mediaDelta.inMicroseconds / (1000.0 * speed)).ceil();
+        final delay = Duration(milliseconds: wallMs.clamp(40, 60000));
+        _lyricTimer = Timer(delay, _onChange);
+        return;
+      }
+    }
+  }
+
   _Activity? _currentActivity() {
     if (!state.enabled) return null;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -233,7 +309,8 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     final track = player.currentTrack;
     if (track != null && player.isPlaying) {
       final speed = player.speed > 0 ? player.speed : 1.0;
-      final start = now - (player.position.inMilliseconds / speed).round();
+      final livePos = _livePosition();
+      final start = now - (livePos.inMilliseconds / speed).round();
       final end = player.duration > Duration.zero
           ? start + (player.duration.inMilliseconds / speed).round()
           : null;
@@ -245,11 +322,9 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
           lyrics.hasLyrics &&
           !lyrics.isInstrumental &&
           lyrics.document.isSynced) {
-        final index = lyrics.getActiveLineIndex(player.position);
-        if (index >= 0 && index < lyrics.document.lines.length) {
-          final text = lyrics.document.lines[index].rawText.trim();
-          if (text.isNotEmpty) activeLyric = text;
-        }
+        // Project slightly forward so the lyric appears on beat after IPC.
+        final lyricPos = livePos + _ipcLead * speed;
+        activeLyric = _activeLyricFor(lyrics.document, lyricPos);
       }
 
       return _Activity(
@@ -268,8 +343,9 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
       final position = remote.position + DateTime.now().difference(remote.at);
       // The song should have ended and no update came: the phone went quiet
       if (remote.duration > Duration.zero &&
-          position > remote.duration + const Duration(seconds: 30))
+          position > remote.duration + const Duration(seconds: 30)) {
         return null;
+      }
       final start = now - position.inMilliseconds;
       return _Activity(
         title: remote.title,
@@ -307,8 +383,9 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
         const Duration(seconds: 4),
       );
       await response.drain<void>();
-      if (response.statusCode == 200)
+      if (response.statusCode == 200) {
         cover = 'https://i.ytimg.com/vi/$id/hq720.jpg';
+      }
     } catch (_) {
     } finally {
       client.close(force: true);
@@ -316,28 +393,80 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
     return _coverCache[id] = cover;
   }
 
-  void _update() {
+  void _pruneRateWindow(DateTime now) {
+    _sentAt.removeWhere((t) => now.difference(t) >= _rateWindow);
+  }
+
+  Duration _waitForSlot({required bool lyricOnly}) {
+    final now = DateTime.now();
+    _pruneRateWindow(now);
+    if (lyricOnly) {
+      // Pace rapid lyric lines so we don't burst into a 10-second silence.
+      final minGap = _sentAt.length >= 2
+          ? const Duration(milliseconds: 2200)
+          : const Duration(milliseconds: 800);
+      final sinceLyric = now.difference(_lastLyricSent);
+      final gapWait = minGap - sinceLyric;
+      if (_sentAt.length >= _maxLyricPerWindow) {
+        final oldest = _sentAt[_sentAt.length - _maxLyricPerWindow];
+        final windowWait = _rateWindow - now.difference(oldest);
+        final wait = windowWait > gapWait ? windowWait : gapWait;
+        return wait.isNegative ? Duration.zero : wait;
+      }
+      return gapWait.isNegative ? Duration.zero : gapWait;
+    }
+
+    if (_sentAt.length >= _maxPerWindow) {
+      final oldest = _sentAt[_sentAt.length - _maxPerWindow];
+      final wait = _rateWindow - now.difference(oldest);
+      return wait.isNegative ? Duration.zero : wait;
+    }
+    return Duration.zero;
+  }
+
+  void _onChange() {
     if (!_configured) return;
-    _wanted = _currentActivity();
-    if (_wanted?.signature == _shownSignature) return;
-    // Discord allows ~5 updates per 20 s; coalesce quick changes
-    final wait =
-        const Duration(seconds: 4) - DateTime.now().difference(_lastSent);
+    _scheduleNextLyric();
+    final wanted = _currentActivity();
+    if ((wanted == null && _shown == null) ||
+        (wanted != null && wanted.visiblyEqual(_shown))) {
+      return;
+    }
+    final lyricOnly =
+        wanted != null &&
+        _shown != null &&
+        wanted.sameTrack(_shown) &&
+        (wanted.startMs - _shown!.startMs).abs() <= 3000 &&
+        wanted.lyric != _shown!.lyric &&
+        // Always show the very first lyric line of a track immediately.
+        _shown!.lyric != null;
+
+    final wait = _waitForSlot(lyricOnly: lyricOnly);
     _flushTimer?.cancel();
-    _flushTimer = Timer(wait.isNegative ? Duration.zero : wait, _flush);
+    if (wait == Duration.zero) {
+      _flush();
+    } else {
+      _flushTimer = Timer(wait, _flush);
+    }
   }
 
   Future<void> _flush({bool force = false}) async {
     if (!_configured) return;
     if (_busy) {
+      _flushTimer?.cancel();
       _flushTimer = Timer(
-        const Duration(milliseconds: 500),
+        const Duration(milliseconds: 200),
         () => _flush(force: force),
       );
       return;
     }
-    final wanted = _wanted;
-    if (!force && wanted?.signature == _shownSignature) return;
+    // Always recompute fresh so we never send a stale lyric after waiting.
+    final wanted = _currentActivity();
+    if (!force &&
+        ((wanted == null && _shown == null) ||
+            (wanted != null && wanted.visiblyEqual(_shown)))) {
+      return;
+    }
 
     _busy = true;
     try {
@@ -358,7 +487,7 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
       }
       if (_connections.isEmpty) {
         state = state.copyWith(status: _idleStatus, clearDetail: true);
-        _shownSignature = null;
+        _shown = null;
         _retryTimer?.cancel();
         _retryTimer = Timer(
           const Duration(seconds: 20),
@@ -367,6 +496,11 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
         return;
       }
 
+      final wasLyricOnly =
+          wanted != null &&
+          _shown != null &&
+          wanted.sameTrack(_shown) &&
+          wanted.lyric != _shown!.lyric;
       final activity = wanted?.toJson(await _coverFor(wanted.artUrl));
       final nonce = DateTime.now().microsecondsSinceEpoch.toString();
       final targets = [
@@ -388,7 +522,10 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
           ),
       ];
       final results = await _sendInBackground(targets);
-      _lastSent = DateTime.now();
+      final now = DateTime.now();
+      _sentAt.add(now);
+      _pruneRateWindow(now);
+      if (wasLyricOnly) _lastLyricSent = now;
 
       String? error;
       for (final r in results) {
@@ -402,7 +539,8 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
       }
       _publishAccounts();
       // Don't retry a rejected update in a loop; it's re-sent on the next change
-      _shownSignature = wanted?.signature;
+      _shown = wanted;
+      _scheduleNextLyric();
 
       if (!state.enabled) {
         state = state.copyWith(status: DiscordStatus.off, clearDetail: true);
@@ -432,6 +570,7 @@ class DiscordPresenceController extends StateNotifier<DiscordPresenceState> {
   @override
   void dispose() {
     _flushTimer?.cancel();
+    _lyricTimer?.cancel();
     _retryTimer?.cancel();
     _refreshTimer?.cancel();
     for (final c in _connections.values) {

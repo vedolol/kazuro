@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/application/audio_player_controller.dart';
 import 'package:ascent_core/application/library_controller.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
@@ -29,12 +30,10 @@ class _RightLyricsQueuePaneState extends ConsumerState<RightLyricsQueuePane> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: AppConstants.sidePaneWidth,
-      child: Container(
-        decoration: floatingDecoration(),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
+    final legacy = ref.watch(
+      appearanceSettingsProvider.select((a) => a.legacyUi),
+    );
+    final body = Column(
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 6, 6),
@@ -88,8 +87,22 @@ class _RightLyricsQueuePaneState extends ConsumerState<RightLyricsQueuePane> {
               ),
             ),
           ],
-        ),
-      ),
+        );
+
+    return SizedBox(
+      width: AppConstants.sidePaneWidth,
+      child: legacy
+          ? AppearanceSurface(
+              color: AppConstants.surface,
+              opacityScale: 0.9,
+              blurEnabled: false,
+              child: body,
+            )
+          : Container(
+              decoration: floatingDecoration(),
+              clipBehavior: Clip.antiAlias,
+              child: body,
+            ),
     );
   }
 }

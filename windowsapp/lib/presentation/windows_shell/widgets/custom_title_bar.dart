@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/application/library_controller.dart';
 import 'package:ascent_core/application/lyrics_search_controller.dart';
 
@@ -12,6 +13,7 @@ import 'package:ascent_core/application/song_link_handler.dart';
 import 'package:ascent_core/core/utils/share_links.dart';
 import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/presentation/kazuro_ui.dart';
+import 'package:ascent_core/presentation/ui.dart';
 
 import 'settings_dialog.dart';
 
@@ -64,7 +66,94 @@ class _CustomTitleBarState extends ConsumerState<CustomTitleBar>
       }
     });
 
+    final legacy = ref.watch(
+      appearanceSettingsProvider.select((a) => a.legacyUi),
+    );
     final history = ref.watch(navigationProvider);
+    if (legacy) {
+      return AppearanceSurface(
+        color: AppConstants.surface,
+        opacityScale: 0.75,
+        radiusScale: 0,
+        blurEnabled: false,
+        child: SizedBox(
+          height: AppConstants.titleBarHeight,
+          child: Row(
+            children: [
+              SizedBox(
+                width: AppConstants.sidebarWidth,
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: DragToMoveArea(
+                        child: Padding(
+                          padding: EdgeInsets.only(left: 20),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              AppConstants.appName,
+                              style: TextStyle(
+                                fontSize: AppFont.caption,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.2,
+                                color: AppConstants.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _NavButton(
+                      icon: LucideIcons.chevronLeft,
+                      tooltip: 'Back (Alt + ←)',
+                      enabled: history.canGoBack,
+                      onTap: ref.read(navigationProvider.notifier).goBack,
+                    ),
+                    _NavButton(
+                      icon: LucideIcons.chevronRight,
+                      tooltip: 'Forward (Alt + →)',
+                      enabled: history.canGoForward,
+                      onTap: ref.read(navigationProvider.notifier).goForward,
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                ),
+              ),
+              const Expanded(child: DragToMoveArea(child: SizedBox.expand())),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: SizedBox(
+                  width: 380,
+                  child: _buildSearchField(legacy: true),
+                ),
+              ),
+              const Expanded(child: DragToMoveArea(child: SizedBox.expand())),
+              WindowCaptionButton(
+                icon: LucideIcons.minus,
+                onTap: () => windowManager.minimize(),
+              ),
+              WindowCaptionButton(
+                icon: _isMaximized ? LucideIcons.copy : LucideIcons.square,
+                iconSize: 11,
+                onTap: () async {
+                  if (await windowManager.isMaximized()) {
+                    await windowManager.unmaximize();
+                  } else {
+                    await windowManager.maximize();
+                  }
+                },
+              ),
+              WindowCaptionButton(
+                icon: LucideIcons.x,
+                isClose: true,
+                onTap: () => windowManager.close(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final view = ref.watch(
       libraryControllerProvider.select((s) => s.activeView),
     );
@@ -184,14 +273,16 @@ class _CustomTitleBarState extends ConsumerState<CustomTitleBar>
     );
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField({bool legacy = false}) {
     final lyricsMode = ref.watch(lyricsSearchModeProvider);
     return Container(
-      height: 38,
+      height: legacy ? 32 : 38,
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.25),
+        color: legacy
+            ? Colors.white.withOpacity(0.08)
+            : Colors.black.withOpacity(0.25),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppConstants.glassBorder),
+        border: legacy ? null : Border.all(color: AppConstants.glassBorder),
       ),
       child: Row(
         children: [
@@ -214,7 +305,11 @@ class _CustomTitleBarState extends ConsumerState<CustomTitleBar>
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.only(bottom: 1),
-                hintText: lyricsMode ? 'Search lyrics' : 'Search  ·  Ctrl K',
+                hintText: lyricsMode
+                    ? 'Search lyrics'
+                    : (legacy
+                          ? 'Search songs and artists'
+                          : 'Search  ·  Ctrl K'),
                 hintStyle: const TextStyle(
                   fontSize: AppFont.caption,
                   color: AppConstants.textTertiary,

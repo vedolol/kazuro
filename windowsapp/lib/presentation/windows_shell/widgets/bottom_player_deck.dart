@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:ascent_core/application/appearance_controller.dart';
 import 'package:ascent_core/application/audio_player_controller.dart';
 
 import '../../../application/download_controller.dart';
@@ -47,6 +48,31 @@ class _BottomPlayerDeckState extends ConsumerState<BottomPlayerDeck> {
   Widget build(BuildContext context) {
     final player = ref.watch(audioPlayerProvider);
     final accent = ref.watch(dynamicThemeProvider.select((t) => t.accentColor));
+    final legacy = ref.watch(
+      appearanceSettingsProvider.select((a) => a.legacyUi),
+    );
+
+    if (legacy) {
+      return AppearanceSurface(
+        color: AppConstants.surface,
+        opacityScale: 0.8,
+        radiusScale: 0,
+        blurEnabled: false,
+        child: SizedBox(
+          height: AppConstants.playerBarHeight * context.uiScale,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16 * context.uiScale),
+            child: Row(
+              children: [
+                Expanded(flex: 3, child: _buildNowPlaying(player)),
+                Expanded(flex: 4, child: _buildTransport(player, accent)),
+                Expanded(flex: 3, child: _buildRightControls(player)),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 0, 16, 16 * context.uiScale),

@@ -12,8 +12,11 @@ import '../../application/voice_commands_controller.dart';
 import '../../application/navigation_controller.dart';
 
 import 'package:ascent_core/application/sync_controller.dart';
+import 'package:ascent_core/core/constants/app_constants.dart';
+import 'package:ascent_core/core/theme/dynamic_theme_provider.dart';
 import 'package:ascent_core/presentation/continue_banner.dart';
 import 'package:ascent_core/presentation/listen_along_ui.dart';
+import 'package:ascent_core/presentation/ui.dart';
 
 import 'widgets/bottom_player_deck.dart';
 import 'widgets/center_stage_view.dart';
@@ -21,6 +24,7 @@ import 'widgets/custom_title_bar.dart';
 import 'widgets/download_dialog.dart';
 import 'widgets/mini_player.dart';
 import 'widgets/fullscreen_showcase_overlay.dart';
+import 'widgets/left_nav_sidebar.dart';
 import 'widgets/right_lyrics_queue_pane.dart';
 
 class AscentDesktopScaffold extends ConsumerStatefulWidget {
@@ -39,6 +43,7 @@ class _AscentDesktopScaffoldState extends ConsumerState<AscentDesktopScaffold> {
   @override
   void initState() {
     super.initState();
+    _isRightPaneOpen = ref.read(appearanceSettingsProvider).legacyUi;
     // Start phone sync and the Discord status with the app
     ref.read(syncControllerProvider);
     ref.read(connectControllerProvider);
@@ -63,7 +68,17 @@ class _AscentDesktopScaffoldState extends ConsumerState<AscentDesktopScaffold> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<bool>(
+      appearanceSettingsProvider.select((a) => a.legacyUi),
+      (prev, next) {
+        if (prev != next && mounted) {
+          setState(() => _isRightPaneOpen = next);
+        }
+      },
+    );
     final appearance = ref.watch(appearanceSettingsProvider);
+    final legacy = appearance.legacyUi;
+    final theme = legacy ? ref.watch(dynamicThemeProvider) : null;
     if (ref.watch(miniPlayerProvider.select((m) => m.active))) {
       return const MiniPlayerView();
     }
@@ -145,30 +160,64 @@ class _AscentDesktopScaffoldState extends ConsumerState<AscentDesktopScaffold> {
                       CustomTitleBar(searchFocusNode: _searchFocusNode),
                       const ContinueBanner(),
                       const ListenAlongBanner(),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            const Expanded(child: CenterStageView()),
-                            if (_isRightPaneOpen)
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  0,
-                                  4,
-                                  16,
-                                  14,
-                                ),
-                                child: RightLyricsQueuePane(
-                                  onClose: _toggleRightPane,
-                                ),
-                              ),
-                          ],
+                      if (legacy && appearance.playerPosition == DockPosition.top)
+                        BottomPlayerDeck(
+                          onToggleFullscreen: _toggleFullscreen,
+                          onToggleRightPane: _toggleRightPane,
+                          isRightPaneOpen: _isRightPaneOpen,
                         ),
+                      Expanded(
+                        child: legacy
+                            ? Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: Row(
+                                  children: [
+                                    if (appearance.navigationPosition ==
+                                        NavigationPosition.leading)
+                                      const LeftNavSidebar(),
+                                    Expanded(
+                                      child: _ContentSurface(
+                                        tint: theme!.dominantColor,
+                                        child: const CenterStageView(),
+                                      ),
+                                    ),
+                                    if (_isRightPaneOpen) ...[
+                                      const SizedBox(width: 8),
+                                      RightLyricsQueuePane(
+                                        onClose: _toggleRightPane,
+                                      ),
+                                    ],
+                                    if (appearance.navigationPosition ==
+                                        NavigationPosition.trailing)
+                                      const LeftNavSidebar(),
+                                  ],
+                                ),
+                              )
+                            : Row(
+                                children: [
+                                  const Expanded(child: CenterStageView()),
+                                  if (_isRightPaneOpen)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        0,
+                                        4,
+                                        16,
+                                        14,
+                                      ),
+                                      child: RightLyricsQueuePane(
+                                        onClose: _toggleRightPane,
+                                      ),
+                                    ),
+                                ],
+                              ),
                       ),
-                      BottomPlayerDeck(
-                        onToggleFullscreen: _toggleFullscreen,
-                        onToggleRightPane: _toggleRightPane,
-                        isRightPaneOpen: _isRightPaneOpen,
-                      ),
+                      if (!legacy ||
+                          appearance.playerPosition == DockPosition.bottom)
+                        BottomPlayerDeck(
+                          onToggleFullscreen: _toggleFullscreen,
+                          onToggleRightPane: _toggleRightPane,
+                          isRightPaneOpen: _isRightPaneOpen,
+                        ),
                     ],
                   ),
                   Positioned.fill(
@@ -206,6 +255,38 @@ class _AscentDesktopScaffoldState extends ConsumerState<AscentDesktopScaffold> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Legacy main content area: a rounded panel with a faint wash of the artwork color.
+class _ContentSurface extends ConsumerWidget {
+  final Color tint;
+  final Widget child;
+
+  const _ContentSurface({required this.tint, required this.child});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final base = Color.alphaBlend(
+      toneDown(tint).withOpacity(0.22),
+      AppConstants.surface,
+    );
+    return AppearanceSurface(
+      color: base,
+      opacityScale: 0.9,
+      blurEnabled: false,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const [0.0, 0.45],
+            colors: [toneDown(tint).withOpacity(0.28), Colors.transparent],
+          ),
+        ),
+        child: child,
       ),
     );
   }
