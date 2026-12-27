@@ -9,6 +9,7 @@ project(runner LANGUAGES CXX)
 add_executable(${BINARY_NAME} WIN32
   "flutter_window.cpp"
   "main.cpp"
+  "media_session.cpp"
   "utils.cpp"
   "voice_channel.cpp"
   "voice_listener.cpp"
@@ -38,6 +39,9 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 # Voice commands: offline speech recognition
 target_link_libraries(${BINARY_NAME} PRIVATE "sapi.lib" "ole32.lib")
+# System Media Transport Controls (media_session.cpp); runtimeobject.lib avoids
+# pulling in the UWP umbrella windowsapp.lib API-set redirections.
+target_link_libraries(${BINARY_NAME} PRIVATE "runtimeobject.lib" "shcore.lib" "shlwapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.

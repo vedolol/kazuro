@@ -9,6 +9,8 @@
 #include "voice_channel.h"
 #include "win32_window.h"
 
+class MediaSession;
+
 // A window that does nothing but host a Flutter view.
 class FlutterWindow : public Win32Window {
  public:
@@ -32,6 +34,9 @@ class FlutterWindow : public Win32Window {
 
   // Voice commands; uses the controller's engine, so it goes first.
   std::unique_ptr<VoiceChannel> voice_channel_;
+
+  // Windows System Media Transport Controls session for the main window.
+  std::unique_ptr<MediaSession> media_session_;
 };
 
 #endif  // RUNNER_FLUTTER_WINDOW_H_

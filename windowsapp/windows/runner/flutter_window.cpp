@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "media_session.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -27,6 +28,8 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   voice_channel_ = std::make_unique<VoiceChannel>(
       flutter_controller_->engine()->messenger(), GetHandle());
+  media_session_ = std::make_unique<MediaSession>(
+      GetHandle(), flutter_controller_->engine()->messenger());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
@@ -42,6 +45,7 @@ bool FlutterWindow::OnCreate() {
 }
 
 void FlutterWindow::OnDestroy() {
+  media_session_.reset();
   voice_channel_ = nullptr;
   if (flutter_controller_) {
     flutter_controller_ = nullptr;
@@ -56,6 +60,10 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   if (message == VoiceChannel::kMessage) {
     if (voice_channel_) voice_channel_->DeliverEvents();
+    return 0;
+  }
+  if (media_session_ &&
+      media_session_->HandleWindowMessage(message, wparam, lparam)) {
     return 0;
   }
 

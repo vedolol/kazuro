@@ -87,22 +87,27 @@ class AscentAudioHandler extends BaseAudioHandler with SeekHandler {
         ? null
         : artistNamesOf(track, _container.read(artistCreditsProvider));
     _syncHomeWidget(state, artists, track?.artUrl);
-    if (track != null &&
-        (current?.id != track.id ||
-            current?.title != track.title ||
-            current?.artist != artists ||
-            (state.duration > Duration.zero &&
-                current?.duration != state.duration))) {
-      mediaItem.add(
-        MediaItem(
-          id: track.id,
-          title: track.title,
-          artist: artists,
-          album: track.album.isEmpty ? null : track.album,
-          artUri: track.artUrl == null ? null : Uri.tryParse(track.artUrl!),
-          duration: state.duration > Duration.zero ? state.duration : null,
-        ),
-      );
+    if (track != null) {
+      final album = track.album.isEmpty ? null : track.album;
+      final artUri = _mediaArtUri(track.artUrl);
+      if (current?.id != track.id ||
+          current?.title != track.title ||
+          current?.artist != artists ||
+          current?.album != album ||
+          current?.artUri != artUri ||
+          (state.duration > Duration.zero &&
+              current?.duration != state.duration)) {
+        mediaItem.add(
+          MediaItem(
+            id: track.id,
+            title: track.title,
+            artist: artists,
+            album: album,
+            artUri: artUri,
+            duration: state.duration > Duration.zero ? state.duration : null,
+          ),
+        );
+      }
     }
 
     final processing = track == null
@@ -180,4 +185,19 @@ class AscentAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     await super.stop();
   }
+}
+
+Uri? _mediaArtUri(String? artUrl) {
+  if (artUrl == null) return null;
+  final trimmed = artUrl.trim();
+  if (trimmed.isEmpty) return null;
+  final uri = Uri.tryParse(trimmed);
+  if (uri != null &&
+      (uri.scheme == 'http' ||
+          uri.scheme == 'https' ||
+          uri.scheme == 'file' ||
+          uri.scheme == 'content')) {
+    return uri;
+  }
+  return Uri.file(trimmed);
 }

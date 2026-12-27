@@ -17,6 +17,7 @@ import 'package:ascent_core/core/constants/app_constants.dart';
 import 'package:ascent_core/presentation/kazuro_ui.dart';
 
 import 'application/download_controller.dart';
+import 'application/windows_media_session.dart';
 import 'core/platform/gpu_watchdog.dart';
 import 'core/platform/link_launch.dart';
 import 'core/platform/safe_preferences_store.dart';
@@ -110,6 +111,10 @@ Future<void> main(List<String> args) async {
   // The installer closes the app: carry on playing in the new version
   container.read(updateControllerProvider.notifier).beforeInstall = () =>
       container.read(audioPlayerProvider.notifier).saveForRestart();
+  // Publish playback to Windows SMTC (media flyout, keys, and external apps)
+  if (Platform.isWindows) {
+    container.read(windowsMediaSessionProvider);
+  }
   // Ready yt-dlp in the background so the first song starts quickly
   unawaited(container.read(musicRepositoryProvider).warmUp());
 
